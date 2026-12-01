@@ -62,6 +62,12 @@ trait Header {
 			$flyout->add_class( 'wp-flyout-footer-when-editing' );
 		}
 
+		// A panel whose changes are quick to make again closes without
+		// asking whether to throw them away.
+		if ( false === ( $config['confirm_discard'] ?? true ) ) {
+			$flyout->add_class( 'wp-flyout-no-discard-prompt' );
+		}
+
 		$header = $config['header'] ?? null;
 
 		if ( ! is_array( $header ) ) {

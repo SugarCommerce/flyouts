@@ -43,6 +43,7 @@ trait Registration {
 			'menu'        => [],
 			'header'      => null,
 			'footer_when' => '',
+			'confirm_discard' => true,
 			'size'        => 'medium',
 			'layout'      => '',
 			'money'       => '',

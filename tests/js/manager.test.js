@@ -313,6 +313,19 @@ describe( 'unsaved changes', () => {
 		expect( heardOf( 'wpflyout:closed' ) ).toHaveLength( 1 );
 	} );
 
+	test( 'a panel that does not ask closes with its changes, unasked', async () => {
+		const flyout = await open();
+
+		flyout.classList.add( 'wp-flyout-no-discard-prompt' );
+		type( flyout.querySelector( '[name="name"]' ), 'Grace' );
+		await flush( vi );
+		flyout.querySelector( '.wp-flyout-close' ).click();
+		await flush( vi );
+
+		expect( flyout.querySelector( '.wp-flyout-confirm' ) ).toBeNull();
+		expect( panel.active ).toEqual( [] );
+	} );
+
 	test( 'Escape answers the question no, and does not close the panel too', async () => {
 		const flyout = await open();
 

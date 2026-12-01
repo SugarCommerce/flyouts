@@ -213,8 +213,10 @@ final class StylesheetTest extends TestCase {
 	public function test_a_separator_never_starts_a_line(): void {
 		$css = (string) file_get_contents( dirname( __DIR__ ) . '/assets/css/wp-flyout.css' );
 
-		$this->assertMatchesRegularExpression( '/\.wp-flyout-meta-item:not\(:last-child\)::after\s*\{[^}]*content:\s*"[^"]*00B7"/', $css );
-		$this->assertDoesNotMatchRegularExpression( '/\.wp-flyout-meta-item \+ \.wp-flyout-meta-item::before/', $css );
+		// No mark between the facts at all -- room and icons -- so none can
+		// be left at either end of a line when they wrap.
+		$this->assertDoesNotMatchRegularExpression( '/\.wp-flyout-meta-item[^{]*::(after|before)/', $css );
+		$this->assertMatchesRegularExpression( '/\.wp-flyout-meta\s*\{[^}]*gap:\s*2px 16px/', $css );
 	}
 
 	/**

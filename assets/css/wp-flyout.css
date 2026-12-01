@@ -2929,6 +2929,33 @@
     font-weight: 500;
 }
 
+/* A fact with a picture before it -- a browser's mark, a flag, the icon of
+   the way in -- the picture at the text's size, in the label's grey, and
+   the value wrapping beside it rather than under it. */
+.wp-flyout-info-value.has-lead {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.wp-flyout-info-value.has-lead > .wp-flyout-info-icon,
+.wp-flyout-info-value.has-lead > .wp-flyout-info-image {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+}
+
+.wp-flyout-info-value.has-lead > .wp-flyout-info-icon {
+    color: #787c82;
+    font-size: 16px;
+}
+
+.wp-flyout-info-value.has-lead > .wp-flyout-info-image {
+    object-fit: contain;
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.2));
+}
+
 .wp-flyout-section .wp-flyout-info-grid {
     margin: 0;
 }
@@ -3645,7 +3672,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0;
+    gap: 2px 16px;
     min-width: 0;
 }
 
@@ -3681,28 +3708,16 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0;
+    gap: 2px 16px;
 }
 
 /*
- * A dot between the facts under a name -- "£35.99 / month · Renews in 2
- * days · Paid by card" -- rather than a gap: spaced out alone, separate
- * facts read as one long phrase. Drawn by CSS so the markup stays the
- * facts themselves, and given empty alternative text so a screen reader
- * does not read "dot" between them.
- *
- * At the end of the fact before it, not the start of the one after: a line
- * that wraps then ends on a dot, and never starts with one -- on a phone
- * every second line began "· Sweden".
+ * The facts under a name -- "£35.99 / month", "Renews in 2 days", "Paid by
+ * card" -- are told apart by the room between them and the icon each
+ * carries, not by a mark between them. A dot or a rule between them was
+ * left at the end of a line whenever they wrapped, and nothing in CSS can
+ * tell which fact ends a line.
  */
-.wp-flyout-subtitle-line:has(+ .wp-flyout-meta)::after,
-.wp-flyout-meta-item:not(:last-child)::after {
-    content: "\00B7";
-    content: "\00B7" / "";
-    margin-inline: 6px 0;
-    color: #a0a3a8;
-    font-weight: 700;
-}
 
 .wp-flyout-meta-item {
     display: inline-flex;

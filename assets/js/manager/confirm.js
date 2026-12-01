@@ -143,6 +143,15 @@ export function confirm( flyout, options ) {
  * @return {Promise<boolean>} True to discard.
  */
 export function confirmDiscard( flyout ) {
+	// A panel registered with `confirm_discard => false` lets its changes
+	// go without asking.
+	if (
+		flyout &&
+		flyout.classList.contains( 'wp-flyout-no-discard-prompt' )
+	) {
+		return Promise.resolve( true );
+	}
+
 	return confirm( flyout, {
 		title: strings().unsavedTitle,
 		text: strings().unsavedText,

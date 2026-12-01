@@ -14,6 +14,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Flyouts\Components;
 
 use SugarCommerce\Flyouts\Renderable;
+use SugarCommerce\Flyouts\Utils\Icon;
 use SugarCommerce\Fields\Support\Display;
 
 class InfoGrid implements Renderable {
@@ -173,13 +174,26 @@ class InfoGrid implements Renderable {
         // ago", the user agent behind "Chrome on a Mac". On the value only,
         // so the label is not read out with it.
         $title = is_scalar( $item['title'] ?? null ) ? trim( (string) $item['title'] ) : '';
+
+        // A picture before the value, at the text's size: an icon
+        // (`set:name`), or an image -- a flag, a brand's mark. Only beside a
+        // value that is there.
+        $lead = '';
+
+        if ( '' !== trim( wp_strip_all_tags( $value ) ) || $markup ) {
+            if ( is_string( $item['image'] ?? null ) && '' !== $item['image'] ) {
+                $lead = sprintf( '<img class="wp-flyout-info-image" src="%s" width="16" height="16" alt="" loading="lazy">', esc_url( $item['image'] ) );
+            } elseif ( is_string( $item['icon'] ?? null ) && '' !== $item['icon'] ) {
+                $lead = Icon::render( $item['icon'], [ 'size' => 16, 'class' => 'wp-flyout-info-icon' ] );
+            }
+        }
         ?>
         <div class="wp-flyout-info-item">
             <div class="wp-flyout-info-label">
                 <?php echo esc_html( $item['label'] ); ?>
             </div>
-            <div class="wp-flyout-info-value"<?php echo '' === $title ? '' : ' title="' . esc_attr( $title ) . '"'; ?>>
-                <?php echo $value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+            <div class="wp-flyout-info-value<?php echo '' !== $lead ? ' has-lead' : ''; ?>"<?php echo '' === $title ? '' : ' title="' . esc_attr( $title ) . '"'; ?>>
+                <?php echo $lead . $value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where each was built. ?>
             </div>
         </div>
         <?php

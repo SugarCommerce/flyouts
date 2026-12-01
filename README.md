@@ -157,6 +157,10 @@ arrows out and steps with the keyboard instead, and `steps => 'both'` has the
 arrows and the keys; see "Previous and next". `copy` may be a function of the
 record too, for a subtitle that is only sometimes worth copying.
 
+`confirm_discard => false` closes a panel without asking whether to throw
+away a change in it -- for a short form whose changes are quick to make
+again, where the question is more trouble than what it saves.
+
 `footer_when => 'editing'` is for a panel that is read far more often than
 it is changed: Save and Cancel stay out of sight until the form has a change
 in it or a folded section has been opened, and the panel does not open with

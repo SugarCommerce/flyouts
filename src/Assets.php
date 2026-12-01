@@ -150,8 +150,13 @@ class Assets {
 
 		self::$last_handles['script'] = $handle;
 
+		// The aliases load nothing of their own; they carry the main script's
+		// version so a cache keyed on it never keeps a stale one.
+		$registered = wp_scripts()->query( $handle, 'registered' );
+		$version    = is_object( $registered ) && is_string( $registered->ver ?? null ) ? $registered->ver : null;
+
 		foreach ( self::$core_handles as $suffix ) {
-			wp_register_script( Runtime::handle( $suffix ), false, [ self::$last_handles['script'] ], false, true );
+			wp_register_script( Runtime::handle( $suffix ), false, [ self::$last_handles['script'] ], $version, true );
 
 			self::$last_handles['script'] = Runtime::handle( $suffix );
 		}

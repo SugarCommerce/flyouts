@@ -184,7 +184,10 @@ class InfoGrid implements Renderable {
             if ( is_string( $item['image'] ?? null ) && '' !== $item['image'] ) {
                 $lead = sprintf( '<img class="wp-flyout-info-image" src="%s" width="16" height="16" alt="" loading="lazy">', esc_url( $item['image'] ) );
             } elseif ( is_string( $item['icon'] ?? null ) && '' !== $item['icon'] ) {
-                $lead = Icon::render( $item['icon'], [ 'size' => 16, 'class' => 'wp-flyout-info-icon' ] );
+                $lead = Icon::render( $item['icon'], [
+					'size' => 16,
+					'class' => 'wp-flyout-info-icon',
+				] );
             }
         }
         ?>

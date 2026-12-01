@@ -570,6 +570,24 @@ for somebody who may not open it. A note is an event of type `note` with a
 one nobody may remove. A sentence that is one link from end to end is drawn
 as words, not as a line of blue.
 
+A record whose history is in several tables reads each for its newest
+`offset + number + 1` rows and hands the lot to `Activity::page()`, which
+puts them newest first (two in one second in the order they were gathered,
+or the reverse with `'last_gathered' => true`), cuts the page and says
+whether there is more:
+
+```php
+'source' => function ( $id, $args ) {
+	$cap = $args['number'] + 1;
+
+	return Activity::page( array_merge( my_orders( $id, $cap ), my_notes( $id, $cap ) ), 0, $args['number'] );
+},
+```
+
+Each event comes back as it was handed over, an object included;
+`newest_first()` is the sort on its own, and both take a `time` callback
+for events whose moment is not their `time`.
+
 Without a `source` the feed is read from what `load` returned at the field's
 key, either shape, and drawn again from `load` after a note — so a panel can
 keep its notes on the record and need nothing else. The box is left out for

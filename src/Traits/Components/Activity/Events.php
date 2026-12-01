@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Flyouts\Traits\Components\Activity;
 
+use ArrayAccess;
 use JsonSerializable;
 use SugarCommerce\Flyouts\Utils\Icon;
 
@@ -82,6 +83,107 @@ trait Events {
 			'events' => $all,
 			'more'   => $listed && ! empty( $answer['more'] ),
 		];
+	}
+
+	/**
+	 * One page of a feed gathered from several sources: every event newest
+	 * first, the page cut from it, and whether there are earlier ones.
+	 *
+	 * What a `source` callback answers with when a record's history is in
+	 * more than one table -- its orders, its refunds, its notes -- each read
+	 * for its newest `$offset + $number + 1` rows, so the one past the page
+	 * says whether there is more:
+	 *
+	 *     return Activity::page( array_merge( $orders, $refunds, $notes ), 0, $args['number'] );
+	 *
+	 * @param array<int, mixed>    $events Every event gathered: arrays, or
+	 *                                     objects that read as one.
+	 * @param int                  $offset How many of the newest to skip.
+	 * @param int                  $number How many to give.
+	 * @param array<string, mixed> $args   {
+	 *     @type bool     $last_gathered Of two at the same moment, put the one
+	 *                                   gathered later first. Default false:
+	 *                                   the order they were gathered in.
+	 *     @type callable $time          `( mixed $event ): ?int`, an event's
+	 *                                   moment; its `time` read as the feed
+	 *                                   reads it by default.
+	 * }
+	 *
+	 * @return array{events: array<int, mixed>, more: bool}
+	 * @since 1.0.0
+	 */
+	public static function page( array $events, int $offset, int $number, array $args = [] ): array {
+		$offset = max( 0, $offset );
+		$number = max( 0, $number );
+		$sorted = self::newest_first( $events, ! empty( $args['last_gathered'] ), $args['time'] ?? null );
+
+		return [
+			'events' => array_slice( $sorted, $offset, $number ),
+			'more'   => count( $sorted ) > $offset + $number,
+		];
+	}
+
+	/**
+	 * Events newest first, each kept as it was handed over.
+	 *
+	 * Sorted by the moment and nothing else, so two at the same second need
+	 * a rule, and a feed says which: the order they were gathered in, or the
+	 * reverse of it -- a source that gathers in the order things happen
+	 * (placed, paid, the receipt) wants the later of two in one second on
+	 * top. An event with no moment goes last.
+	 *
+	 * @param array<int, mixed> $events        The events.
+	 * @param bool              $last_gathered Of two at the same moment, put
+	 *                                         the one gathered later first.
+	 * @param callable|null     $time          `( mixed $event ): ?int`, an
+	 *                                         event's moment; its `time` by
+	 *                                         default.
+	 *
+	 * @return array<int, mixed>
+	 * @since 1.0.0
+	 */
+	public static function newest_first( array $events, bool $last_gathered = false, ?callable $time = null ): array {
+		$events = array_values( $events );
+		$time ??= static fn( $event ): ?int => self::timestamp( self::time_of( $event ) );
+		$times  = array_map( static fn( $event ): int => (int) ( $time( $event ) ?? 0 ), $events );
+		$order  = array_keys( $events );
+
+		usort(
+			$order,
+			static function ( int $a, int $b ) use ( $times, $last_gathered ): int {
+				$when = $times[ $b ] <=> $times[ $a ];
+
+				if ( 0 !== $when ) {
+					return $when;
+				}
+
+				return $last_gathered ? $b <=> $a : $a <=> $b;
+			}
+		);
+
+		return array_map( static fn( int $index ) => $events[ $index ], $order );
+	}
+
+	/**
+	 * An event's `time`, however it was handed over.
+	 *
+	 * @param mixed $event An array, an object that reads as one, or one
+	 *                     that serialises to one.
+	 *
+	 * @return mixed
+	 */
+	private static function time_of( $event ) {
+		if ( is_array( $event ) || $event instanceof ArrayAccess ) {
+			return $event['time'] ?? null;
+		}
+
+		if ( $event instanceof JsonSerializable ) {
+			$data = $event->jsonSerialize();
+
+			return is_array( $data ) ? ( $data['time'] ?? null ) : null;
+		}
+
+		return null;
 	}
 
 	/**

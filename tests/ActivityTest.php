@@ -485,6 +485,135 @@ final class ActivityTest extends TestCase {
 		$this->assertFalse( Activity::events_from( [ [ 'type' => 'a' ] ], [] )['more'] );
 	}
 
+	// =========================================================================
+	// GATHERING FROM SEVERAL SOURCES
+	// =========================================================================
+
+	/**
+	 * Ids of a list of events, in order.
+	 *
+	 * @param array<int, mixed> $events The events.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function ids( array $events ): array {
+		return array_map( static fn( $event ): string => (string) ( is_array( $event ) ? $event['id'] : $event->jsonSerialize()['id'] ), $events );
+	}
+
+	/**
+	 * Newest first; two in one second in the order they were gathered, or
+	 * the reverse when the feed says so; no moment at all goes last.
+	 */
+	public function test_events_are_put_newest_first(): void {
+		$events = [
+			[ 'id' => 'none' ],
+			[
+				'id'   => 'a',
+				'time' => '2026-11-17 10:00:00',
+			],
+			[
+				'id'   => 'b',
+				'time' => '2026-11-18 09:00:00',
+			],
+			[
+				'id'   => 'c',
+				'time' => '2026-11-17 10:00:00',
+			],
+		];
+
+		$this->assertSame( [ 'b', 'a', 'c', 'none' ], self::ids( Activity::newest_first( $events ) ) );
+		$this->assertSame( [ 'b', 'c', 'a', 'none' ], self::ids( Activity::newest_first( $events, true ) ) );
+	}
+
+	/**
+	 * An event handed over as an object stays that object, and its moment
+	 * is read from what it serialises to -- or from a callback.
+	 */
+	public function test_objects_are_kept_and_the_moment_can_be_read_by_a_callback(): void {
+		$old = new class() implements JsonSerializable {
+			/**
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return [
+					'id'   => 'old',
+					'time' => '2026-01-01 00:00:00',
+				];
+			}
+		};
+
+		$new = [
+			'id'   => 'new',
+			'time' => '2026-06-01 00:00:00',
+		];
+
+		$sorted = Activity::newest_first( [ $old, $new ] );
+
+		$this->assertSame( [ 'new', 'old' ], self::ids( $sorted ) );
+		$this->assertSame( $old, $sorted[1] );
+
+		// A callback that says the object is the newer.
+		$time = static fn( $event ): int => is_array( $event ) ? 1 : 2;
+
+		$this->assertSame( [ 'old', 'new' ], self::ids( Activity::newest_first( [ $new, $old ], false, $time ) ) );
+	}
+
+	/**
+	 * A page is cut from the sorted whole, and says whether there is more.
+	 */
+	public function test_a_page_is_cut_from_every_source(): void {
+		$orders = [
+			[
+				'id'   => 'order-1',
+				'time' => 100,
+			],
+			[
+				'id'   => 'order-2',
+				'time' => 300,
+			],
+		];
+		$notes  = [
+			[
+				'id'   => 'note-1',
+				'time' => 200,
+			],
+			[
+				'id'   => 'note-2',
+				'time' => 400,
+			],
+		];
+
+		$first = Activity::page( array_merge( $orders, $notes ), 0, 3 );
+
+		$this->assertSame( [ 'note-2', 'order-2', 'note-1' ], self::ids( $first['events'] ) );
+		$this->assertTrue( $first['more'] );
+
+		$last = Activity::page( array_merge( $orders, $notes ), 3, 3 );
+
+		$this->assertSame( [ 'order-1' ], self::ids( $last['events'] ) );
+		$this->assertFalse( $last['more'] );
+
+		$this->assertFalse( Activity::page( array_merge( $orders, $notes ), 0, 4 )['more'] );
+
+		$tied = Activity::page(
+			[
+				[
+					'id'   => 'placed',
+					'time' => 5,
+				],
+				[
+					'id'   => 'paid',
+					'time' => 5,
+				],
+			],
+			0,
+			1,
+			[ 'last_gathered' => true ]
+		);
+
+		$this->assertSame( [ 'paid' ], self::ids( $tied['events'] ) );
+	}
+
 	/**
 	 * The note box is there for a record that exists and a feed that can
 	 * take a note, and is not part of the panel's form.

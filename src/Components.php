@@ -113,7 +113,7 @@ class Components {
 		],
 		'price_summary'  => [
 			'class' => Components\PriceSummary::class,
-			'data'  => [ 'items', 'subtotal', 'tax', 'discount', 'total', 'currency' ],
+			'data'  => [ 'items', 'subtotal', 'tax', 'discount', 'charges', 'total', 'currency' ],
 			'asset' => 'price-summary',
 		],
 

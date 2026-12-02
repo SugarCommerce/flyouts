@@ -758,7 +758,10 @@ the REST URL, so they are the same SVG. The spinners are still Dashicons.
 bought, billed or paid for — an order, an invoice, a booking, a membership —
 and stay in this library as an optional group; nothing else here depends on
 them. `refund_form` defaults its reasons to the codes card processors use,
-and takes `reasons` of your own. There is no payment-method component: how
+and takes `reasons` of your own. `price_summary` takes `subtotal`,
+`discount`, `charges` (rows of their own between the discount and the tax,
+each `label`, `amount` and an optional `key` for its class -- shipping, a
+handling fee), `tax`, `total` and `refunded`. There is no payment-method component: how
 something was paid is one payment provider's shape (its risk fields, its
 card brands and their pictures), so the store that uses it draws its own,
 and registers it with `Components::register()` if it wants a field type.

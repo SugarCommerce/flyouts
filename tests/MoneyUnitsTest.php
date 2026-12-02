@@ -67,6 +67,53 @@ final class MoneyUnitsTest extends TestCase {
 	}
 
 	/**
+	 * A charge of its own -- shipping -- is a row between the discount and
+	 * the tax, in the summary's unit; one with no label is left off.
+	 */
+	public function test_a_price_summary_draws_charges_before_the_tax(): void {
+		$html = ( new PriceSummary(
+			[
+				'subtotal' => 2000,
+				'charges'  => [
+					[
+						'key'    => 'shipping',
+						'label'  => 'Shipping',
+						'amount' => 450,
+					],
+					[ 'amount' => 999 ],
+				],
+				'tax'      => 490,
+				'total'    => 2940,
+				'currency' => 'GBP',
+				'money'    => 'minor',
+			]
+		) )->render();
+
+		$this->assertStringContainsString( 'price-summary-shipping', $html );
+		$this->assertMatchesRegularExpression( '/Shipping<\/td>\s*<td class="amount ">\s*£4\.50/', $html );
+		$this->assertStringNotContainsString( '£9.99', $html );
+		$this->assertLessThan( strpos( $html, 'price-summary-tax' ), strpos( $html, 'price-summary-shipping' ) );
+
+		// A summary with nothing but a charge still has its details.
+		$this->assertStringContainsString(
+			'Shipping',
+			( new PriceSummary(
+				[
+					'charges'  => [
+						[
+							'label'  => 'Shipping',
+							'amount' => 450,
+						],
+					],
+					'total'    => 450,
+					'currency' => 'GBP',
+					'money'    => 'minor',
+				]
+			) )->render()
+		);
+	}
+
+	/**
 	 * A refund form in minor units draws exactly what it draws in major.
 	 */
 	public function test_a_refund_form_in_minor_units_matches_major(): void {

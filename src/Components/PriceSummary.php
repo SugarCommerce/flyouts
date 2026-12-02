@@ -51,6 +51,11 @@ class PriceSummary implements Renderable {
 			'subtotal' => null,
 			'discount' => null,
 			'tax'      => null,
+
+			// Rows of their own between the discount and the tax -- shipping,
+			// a handling fee -- each `label` and `amount` (and an optional
+			// `key` for its class), in the same unit as the rest.
+			'charges'  => [],
 			'total'    => 0,
 			'refunded' => null,
 			'currency' => 'USD',
@@ -132,6 +137,7 @@ class PriceSummary implements Renderable {
     private function has_summary_lines(): bool {
         return $this->config['subtotal'] !== null ||
                 $this->config['discount'] !== null ||
+                [] !== $this->charges() ||
                 $this->config['tax'] !== null;
     }
 
@@ -178,7 +184,30 @@ class PriceSummary implements Renderable {
     }
 
     /**
-     * Render summary lines (subtotal, discount, tax)
+     * The charges given, each with a label.
+     *
+     * @return array<int, array{label: string, amount: mixed, key: string}>
+     */
+    private function charges(): array {
+        $charges = [];
+
+        foreach ( (array) $this->config['charges'] as $charge ) {
+            if ( ! is_array( $charge ) || '' === (string) ( $charge['label'] ?? '' ) ) {
+                continue;
+            }
+
+            $charges[] = [
+                'label'  => (string) $charge['label'],
+                'amount' => $charge['amount'] ?? 0,
+                'key'    => sanitize_html_class( (string) ( $charge['key'] ?? 'charge' ) ),
+            ];
+        }
+
+        return $charges;
+    }
+
+    /**
+     * Render summary lines (subtotal, discount, charges, tax)
      */
     private function render_summary_lines(): void {
         $lines = [
@@ -188,6 +217,21 @@ class PriceSummary implements Renderable {
         ];
 
         foreach ( $lines as $key => $label ) {
+            // The charges after the discount, before the tax: what the
+            // tax was worked out on includes them.
+            if ( 'tax' === $key ) {
+                foreach ( $this->charges() as $charge ) {
+                    ?>
+                    <tr class="price-summary-charge price-summary-<?php echo esc_attr( $charge['key'] ); ?>">
+                        <td class="label"><?php echo esc_html( $charge['label'] ); ?></td>
+                        <td class="amount <?php echo $charge['amount'] < 0 ? 'negative' : ''; ?>">
+                            <?php echo esc_html( $this->money( $charge['amount'] ) ); ?>
+                        </td>
+                    </tr>
+                    <?php
+                }
+            }
+
             if ( $this->config[ $key ] === null ) {
                 continue;
             }

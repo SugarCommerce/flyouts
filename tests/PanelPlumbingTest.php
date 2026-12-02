@@ -419,6 +419,63 @@ final class PanelPlumbingTest extends TestCase {
 	}
 
 	/**
+	 * A fact can carry a copy button: of the value as it reads, or of what
+	 * the item names instead; none for an empty value.
+	 */
+	public function test_an_info_grid_value_can_be_copied(): void {
+		$html = ( new InfoGrid(
+			[
+				'items' => [
+					[
+						'label' => 'IP address',
+						'value' => '191.253.166.78',
+						'copy'  => true,
+					],
+					[
+						'label' => 'Key',
+						'value' => 'ABCD-…-WXYZ',
+						'copy'  => 'ABCD-1234-WXYZ',
+					],
+					[
+						'label' => 'Empty',
+						'value' => '',
+						'copy'  => true,
+					],
+				],
+			]
+		) )->render();
+
+		$this->assertStringContainsString( 'class="wp-flyout-copy" data-copy="191.253.166.78"', $html );
+		$this->assertStringContainsString( 'data-copy="ABCD-1234-WXYZ"', $html );
+		$this->assertSame( 2, substr_count( $html, 'class="wp-flyout-copy"' ), 'Nothing to copy, no button.' );
+	}
+
+	/**
+	 * The grid a plugin draws itself takes the same icon, image and copy
+	 * button as the panel's own.
+	 */
+	public function test_the_static_grid_takes_icons_and_copy(): void {
+		$html = InfoGrid::grid(
+			[
+				[
+					'label' => 'IP address',
+					'value' => '191.253.166.78',
+					'copy'  => true,
+				],
+				[
+					'label' => 'Referrer',
+					'value' => 'google.com',
+					'image' => 'https://example.test/google.svg',
+				],
+			]
+		);
+
+		$this->assertStringContainsString( 'data-copy="191.253.166.78"', $html );
+		$this->assertStringContainsString( 'has-copy', $html );
+		$this->assertStringContainsString( '<img class="wp-flyout-info-image" src="https://example.test/google.svg"', $html );
+	}
+
+	/**
 	 * The grid as markup, to end a card a plugin drew: the component's own
 	 * classes, rows with nothing to say left out.
 	 */

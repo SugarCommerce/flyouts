@@ -2929,6 +2929,28 @@
     font-weight: 500;
 }
 
+/* A fact with a copy button after it: the button small, beside the value,
+   the value free to wrap. */
+.wp-flyout-info-value.has-copy {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.wp-flyout-info-value.has-copy .wp-flyout-copy {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin: -2px 0;
+}
+
+.wp-flyout-info-value.has-copy .wp-flyout-copy .sugarcommerce-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+}
+
 /* A fact with a picture before it -- a browser's mark, a flag, the icon of
    the way in -- the picture at the text's size, in the label's grey, and
    the value wrapping beside it rather than under it. */

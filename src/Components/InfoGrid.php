@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Flyouts\Components;
 
+use SugarCommerce\Flyouts\Identity;
 use SugarCommerce\Flyouts\Renderable;
 use SugarCommerce\Flyouts\Utils\Icon;
 use SugarCommerce\Fields\Support\Display;
@@ -133,17 +134,57 @@ class InfoGrid implements Renderable {
                 continue;
             }
 
+            [ $lead, $copy ] = self::extras( $row, $value );
+
             $items .= sprintf(
-                '<div class="wp-flyout-info-item"><div class="wp-flyout-info-label">%1$s</div><div class="wp-flyout-info-value"%3$s>%2$s</div></div>',
+                '<div class="wp-flyout-info-item"><div class="wp-flyout-info-label">%1$s</div><div class="wp-flyout-info-value%4$s"%3$s>%5$s%2$s%6$s</div></div>',
                 esc_html( $label ),
                 $value,
-                '' === $title ? '' : ' title="' . esc_attr( $title ) . '"'
+                '' === $title ? '' : ' title="' . esc_attr( $title ) . '"',
+                ( '' !== $lead ? ' has-lead' : '' ) . ( '' !== $copy ? ' has-copy' : '' ),
+                $lead,
+                $copy
             );
         }
 
         return '' === $items
             ? ''
             : sprintf( '<div class="%1$s" data-columns="%2$d">%3$s</div>', esc_attr( $class ), $columns, $items );
+    }
+
+    /**
+     * What goes around a fact's value, whichever way the grid is drawn: a
+     * picture before it -- an icon (`set:name`) or an image, a flag or a
+     * brand's mark, at the text's size -- and a button that copies it after
+     * (`copy => true` copies the value as it reads, a string copies that
+     * instead). Neither beside a value that is not there.
+     *
+     * @param array<string, mixed> $item  The fact.
+     * @param string               $value Its value, as markup or text.
+     *
+     * @return array{0: string, 1: string} The picture and the button, as markup.
+     */
+    private static function extras( array $item, string $value ): array {
+        $given = is_scalar( $item['value'] ?? null ) ? trim( (string) $item['value'] ) : '';
+
+        if ( '' === $given ) {
+            return [ '', '' ];
+        }
+
+        $lead = '';
+
+        if ( is_string( $item['image'] ?? null ) && '' !== $item['image'] ) {
+            $lead = sprintf( '<img class="wp-flyout-info-image" src="%s" width="16" height="16" alt="" loading="lazy">', esc_url( $item['image'] ) );
+        } elseif ( is_string( $item['icon'] ?? null ) && '' !== $item['icon'] ) {
+            $lead = Icon::render( $item['icon'], [
+				'size' => 16,
+				'class' => 'wp-flyout-info-icon',
+			] );
+        }
+
+        $copy = empty( $item['copy'] ) ? '' : Identity::copy_button( is_string( $item['copy'] ) ? $item['copy'] : trim( html_entity_decode( wp_strip_all_tags( $value ), ENT_QUOTES ) ) );
+
+        return [ $lead, $copy ];
     }
 
     /**
@@ -175,28 +216,14 @@ class InfoGrid implements Renderable {
         // so the label is not read out with it.
         $title = is_scalar( $item['title'] ?? null ) ? trim( (string) $item['title'] ) : '';
 
-        // A picture before the value, at the text's size: an icon
-        // (`set:name`), or an image -- a flag, a brand's mark. Only beside a
-        // value that is there.
-        $lead = '';
-
-        if ( '' !== trim( wp_strip_all_tags( $value ) ) || $markup ) {
-            if ( is_string( $item['image'] ?? null ) && '' !== $item['image'] ) {
-                $lead = sprintf( '<img class="wp-flyout-info-image" src="%s" width="16" height="16" alt="" loading="lazy">', esc_url( $item['image'] ) );
-            } elseif ( is_string( $item['icon'] ?? null ) && '' !== $item['icon'] ) {
-                $lead = Icon::render( $item['icon'], [
-					'size' => 16,
-					'class' => 'wp-flyout-info-icon',
-				] );
-            }
-        }
+        [ $lead, $copy ] = self::extras( $item, $markup ? $value : (string) ( $item['value'] ?? '' ) );
         ?>
         <div class="wp-flyout-info-item">
             <div class="wp-flyout-info-label">
                 <?php echo esc_html( $item['label'] ); ?>
             </div>
-            <div class="wp-flyout-info-value<?php echo '' !== $lead ? ' has-lead' : ''; ?>"<?php echo '' === $title ? '' : ' title="' . esc_attr( $title ) . '"'; ?>>
-                <?php echo $lead . $value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where each was built. ?>
+            <div class="wp-flyout-info-value<?php echo '' !== $lead ? ' has-lead' : ''; ?><?php echo '' !== $copy ? ' has-copy' : ''; ?>"<?php echo '' === $title ? '' : ' title="' . esc_attr( $title ) . '"'; ?>>
+                <?php echo $lead . $value . $copy; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where each was built. ?>
             </div>
         </div>
         <?php

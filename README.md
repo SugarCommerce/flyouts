@@ -761,7 +761,9 @@ them. `refund_form` defaults its reasons to the codes card processors use,
 and takes `reasons` of your own. `price_summary` takes `subtotal`,
 `discount`, `charges` (rows of their own between the discount and the tax,
 each `label`, `amount` and an optional `key` for its class -- shipping, a
-handling fee), `tax`, `total` and `refunded`. There is no payment-method component: how
+handling fee), `tax`, `total` and `refunded`, and `labels` to call the
+`subtotal`, `discount` or `tax` row something else (`'tax' => 'VAT (20%,
+included)'`). There is no payment-method component: how
 something was paid is one payment provider's shape (its risk fields, its
 card brands and their pictures), so the store that uses it draws its own,
 and registers it with `Components::register()` if it wants a field type.

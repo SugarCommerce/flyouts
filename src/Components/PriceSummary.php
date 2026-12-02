@@ -56,6 +56,12 @@ class PriceSummary implements Renderable {
 			// a handling fee -- each `label` and `amount` (and an optional
 			// `key` for its class), in the same unit as the rest.
 			'charges'  => [],
+
+			// What the subtotal, discount and tax rows are called, by
+			// those keys, where the defaults do not say enough: "VAT (20%,
+			// included)" tells a reader the tax is inside the total, which
+			// "Tax" over the same figures does not.
+			'labels'   => [],
 			'total'    => 0,
 			'refunded' => null,
 			'currency' => 'USD',
@@ -215,6 +221,12 @@ class PriceSummary implements Renderable {
 			'discount' => __( 'Discount', 'sugarcommerce' ),
 			'tax'      => __( 'Tax', 'sugarcommerce' ),
         ];
+
+        foreach ( (array) $this->config['labels'] as $key => $label ) {
+            if ( isset( $lines[ $key ] ) && is_string( $label ) && '' !== trim( $label ) ) {
+                $lines[ $key ] = $label;
+            }
+        }
 
         foreach ( $lines as $key => $label ) {
             // The charges after the discount, before the tax: what the

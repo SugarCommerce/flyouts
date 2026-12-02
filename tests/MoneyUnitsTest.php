@@ -114,6 +114,32 @@ final class MoneyUnitsTest extends TestCase {
 	}
 
 	/**
+	 * A row can be called something else -- tax inside the total says so --
+	 * and a label for a row there is not, or an empty one, changes nothing.
+	 */
+	public function test_a_price_summary_takes_labels_for_its_rows(): void {
+		$html = ( new PriceSummary(
+			[
+				'subtotal' => 1200,
+				'tax'      => 200,
+				'total'    => 1200,
+				'labels'   => [
+					'tax'      => 'VAT (20%, included)',
+					'subtotal' => '',
+					'total'    => 'Grand total',
+				],
+				'currency' => 'GBP',
+				'money'    => 'minor',
+			]
+		) )->render();
+
+		$this->assertMatchesRegularExpression( '/VAT \(20%, included\)<\/td>\s*<td class="amount ">\s*£2\.00/', $html );
+		$this->assertStringNotContainsString( '>Tax<', $html );
+		$this->assertStringContainsString( '>Subtotal<', $html );
+		$this->assertStringNotContainsString( 'Grand total', $html );
+	}
+
+	/**
 	 * A refund form in minor units draws exactly what it draws in major.
 	 */
 	public function test_a_refund_form_in_minor_units_matches_major(): void {

@@ -177,13 +177,26 @@ class RestApi {
 	 *
 	 * Resolves the flyout's declared capability, falling back to manage_options.
 	 *
+	 * The request is read as it came, not as the route's arguments would
+	 * have made it: WordPress also asks this for the `Allow` header of an
+	 * answer whose arguments failed their checks. So a missing or malformed
+	 * `manager` or `flyout` is a 400 here, never a fatal error.
+	 *
 	 * @param WP_REST_Request $request Full request object.
 	 *
 	 * @return bool|WP_Error
 	 */
 	public static function check_permission( WP_REST_Request $request ) {
-		$manager_prefix = $request->get_param( 'manager' );
-		$flyout_id      = $request->get_param( 'flyout' );
+		$manager_prefix = self::key_param( $request, 'manager' );
+		$flyout_id      = self::key_param( $request, 'flyout' );
+
+		if ( '' === $manager_prefix || '' === $flyout_id ) {
+			return new WP_Error(
+				'rest_invalid_param',
+				__( 'Name the panel to open.', 'sugarcommerce' ),
+				[ 'status' => 400 ]
+			);
+		}
 
 		// Try to resolve the flyout's specific capability.
 		$capability = 'manage_options';
@@ -222,6 +235,21 @@ class RestApi {
 	// =========================================================================
 
 	/**
+	 * A name the request carries, as a key: '' when it is missing or is
+	 * not text.
+	 *
+	 * @param WP_REST_Request $request Full request object.
+	 * @param string          $name    The parameter.
+	 *
+	 * @return string
+	 */
+	private static function key_param( WP_REST_Request $request, string $name ): string {
+		$value = $request->get_param( $name );
+
+		return is_string( $value ) ? sanitize_key( $value ) : '';
+	}
+
+	/**
 	 * Resolve a Manager instance from the request.
 	 *
 	 * @param WP_REST_Request $request Full request object.
@@ -229,7 +257,7 @@ class RestApi {
 	 * @return Manager|WP_Error
 	 */
 	private static function resolve_manager( WP_REST_Request $request ) {
-		$prefix  = $request->get_param( 'manager' );
+		$prefix  = self::key_param( $request, 'manager' );
 		$manager = Registry::instance()->get( $prefix );
 
 		if ( ! $manager ) {

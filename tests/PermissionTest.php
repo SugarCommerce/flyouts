@@ -101,4 +101,40 @@ final class PermissionTest extends TestCase {
 		$GLOBALS['wf_caps'] = [ 'edit_shop_orders', 'edit_others_shop_orders' ];
 		$this->assertTrue( RestApi::check_permission( $this->request( 'permfilter', 'order' ) ) );
 	}
+
+	/**
+	 * No manager or panel named, or something that is not a name: a 400,
+	 * never a fatal error.
+	 *
+	 * WordPress asks a route's permission callback for the `Allow` header
+	 * even when the arguments failed their own checks, so this sees the
+	 * request as it came.
+	 */
+	public function test_a_missing_or_malformed_manager_is_a_bad_request(): void {
+		$cases = [
+			[],
+			[ 'flyout' => 'order' ],
+			[
+				'manager' => [ 'permshop' ],
+				'flyout'  => 'order',
+			],
+			[
+				'manager' => 'permshop',
+				'flyout'  => [ 'order' ],
+			],
+		];
+
+		foreach ( $cases as $params ) {
+			$request = new WP_REST_Request( 'POST', '/load' );
+
+			foreach ( $params as $key => $value ) {
+				$request->set_param( $key, $value );
+			}
+
+			$result = RestApi::check_permission( $request );
+
+			$this->assertInstanceOf( WP_Error::class, $result );
+			$this->assertSame( 400, $result->get_error_data()['status'] ?? null );
+		}
+	}
 }

@@ -36,7 +36,7 @@ trait Rendering {
 		 * right in any test that inspected the filtered array rather than the
 		 * rendered page.
 		 */
-		$normalized_fields = $this->normalize_fields( $fields );
+		$normalized_fields = self::without_empty( $this->normalize_fields( $fields ), $data );
 
 		foreach ( $normalized_fields as $field_key => $field ) {
 			$field = apply_filters( "wp_flyout_render_field_{$this->prefix}", $field, $field_key, $data );
@@ -146,6 +146,37 @@ trait Rendering {
 			);
 
 		return apply_filters( "wp_flyout_after_render_fields_{$this->prefix}", $output, $fields, $data );
+	}
+
+	/**
+	 * Leave out the markup fields marked `hide_empty` that have nothing to
+	 * show.
+	 *
+	 * A card is opened by its first field, so a card whose only field goes
+	 * is not drawn either: `'hide_empty' => true` on a card's one markup
+	 * field is how a card is left off a record it has nothing to say about.
+	 * The field's own `html` counts as something to show.
+	 *
+	 * @param array<string, array<string, mixed>> $fields Normalized fields.
+	 * @param mixed                               $data   What `load` returned.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
+	 */
+	private static function without_empty( array $fields, $data ): array {
+		return array_filter(
+			$fields,
+			static function ( array $field, $key ) use ( $data ): bool {
+				if ( empty( $field['hide_empty'] ) || 'markup' !== ( $field['type'] ?? '' ) ) {
+					return true;
+				}
+
+				$html = $field['html'] ?? Components::resolve_data( 'markup', (string) ( $field['name'] ?? $key ), $data )['html'] ?? null;
+
+				return is_string( $html ) && '' !== trim( $html );
+			},
+			ARRAY_FILTER_USE_BOTH
+		);
 	}
 
 	/**

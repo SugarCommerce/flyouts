@@ -654,6 +654,15 @@ type, which runs `wp_kses_post()` and so cannot carry an SVG or a button.
 The box carries `class`, which is what an action's `updates` names to draw
 the piece again in place.
 
+`'hide_empty' => true` leaves the field out when it has nothing to show
+(its markup is empty or blank). A card is opened by its first field, so a
+card whose only field is left out is not drawn at all -- the way to keep a
+"Saved" card off a customer who saved nothing, without a filter:
+
+```php
+'saved' => [ 'type' => 'markup', 'section' => 'saved', 'hide_empty' => true ],
+```
+
 An `info_grid` item may hold markup the same way, with `html => true` — a
 flag beside a country, a copy button — and `InfoGrid::grid()` draws the grid
 as markup, for the end of a card a plugin drew:

@@ -3056,18 +3056,6 @@
    ======================================== */
 
 /*
- * The count sits under the end of what it counts. It borrows the control's
- * width class, and in a panel the control is the width of the panel while
- * the class is still core's 25em -- so the number stopped two thirds of
- * the way across, under nothing.
- */
-.wp-flyout-body .field-kit__count {
-    width: 100%;
-    max-width: none;
-    margin-top: 4px;
-}
-
-/*
  * A row of a one-field list is the field. The input inside it is not a
  * second, taller field with an edge and a shadow of its own.
  */

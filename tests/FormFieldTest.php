@@ -199,6 +199,60 @@ final class FormFieldTest extends TestCase {
 	}
 
 	/**
+	 * A panel's line items reach `save`, each row cleaned.
+	 *
+	 * The component is not a field of the set, so its rows were dropped as
+	 * an undeclared key, and an order made from a panel had nothing on it.
+	 */
+	public function test_line_items_reach_save_cleaned(): void {
+		$manager = new Manager( 'sanitize_test' );
+
+		$values = $manager->sanitize(
+			[
+				'items' => [
+					'type' => 'line_items',
+					'name' => 'items',
+				],
+				'note'  => [
+					'type' => 'text',
+					'name' => 'note',
+				],
+			],
+			[
+				'items' => [
+					[
+						'id'        => '12',
+						'quantity'  => '2',
+						'price'     => '1400',
+						'name'      => '<b>Kit</b>',
+						'thumbnail' => 'javascript:alert(1)',
+					],
+					[
+						'id'       => '',
+						'quantity' => '1',
+					],
+					'not a row',
+				],
+				'note'  => 'Hi',
+			]
+		);
+
+		$this->assertSame(
+			[
+				[
+					'id'        => 12,
+					'quantity'  => 2,
+					'price'     => 1400,
+					'name'      => 'Kit',
+					'thumbnail' => '',
+				],
+			],
+			$values['items']
+		);
+		$this->assertSame( 'Hi', $values['note'] );
+	}
+
+	/**
 	 * A custom sanitizer still wins.
 	 */
 	public function test_a_custom_sanitizer_still_wins(): void {

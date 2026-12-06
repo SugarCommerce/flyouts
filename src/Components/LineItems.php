@@ -49,6 +49,41 @@ class LineItems implements Renderable {
     }
 
     /**
+     * The rows a panel posted, cleaned: what `save` is handed.
+     *
+     * Each row's `id`, `quantity` (one at least) and `price` as whole
+     * numbers, its `name` as plain text and its `thumbnail` as an address;
+     * a row with no id is no row. A price posted from a form is a number
+     * somebody can change, so whoever saves the rows reads the real one.
+     *
+     * @param mixed $rows What was posted.
+     *
+     * @return array<int, array{id: int, quantity: int, price: int, name: string, thumbnail: string}>
+     */
+    public static function sanitize( mixed $rows ): array {
+        $clean = [];
+
+        foreach ( is_array( $rows ) ? $rows : [] as $row ) {
+            $row = is_array( $row ) ? $row : [];
+            $id  = absint( $row['id'] ?? 0 );
+
+            if ( $id < 1 ) {
+                continue;
+            }
+
+            $clean[] = [
+                'id'        => $id,
+                'quantity'  => max( 1, absint( $row['quantity'] ?? 1 ) ),
+                'price'     => is_numeric( $row['price'] ?? null ) ? (int) $row['price'] : 0,
+                'name'      => sanitize_text_field( is_scalar( $row['name'] ?? null ) ? (string) $row['name'] : '' ),
+                'thumbnail' => esc_url_raw( is_scalar( $row['thumbnail'] ?? null ) ? (string) $row['thumbnail'] : '' ),
+            ];
+        }
+
+        return $clean;
+    }
+
+    /**
      * Complain, under WP_DEBUG, about a row with no name.
      *
      * A row is `name` and `price`, and a price is in the unit `money` names

@@ -15,6 +15,7 @@ use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\Types\AmountType;
 use SugarCommerce\Flyouts\Components;
 use SugarCommerce\Flyouts\Components\FormField;
+use SugarCommerce\Flyouts\Components\LineItems;
 use SugarCommerce\Flyouts\Flyout;
 
 /**
@@ -121,6 +122,19 @@ trait Fields {
 				if ( '' !== $unit ) {
 					$values[ $type->unit_key( $field ) ] = $unit;
 				}
+			}
+		}
+
+		// A component that collects -- the rows of a line_items -- is left
+		// out of the set, so what it posted was dropped as an undeclared
+		// key and a panel's `save` was handed no rows at all ("Add order"
+		// refused every order as having nothing on it). Its rows are kept,
+		// each cleaned by the component.
+		foreach ( $this->normalize_fields( $fields ) as $key => $field ) {
+			$name = (string) ( $field['name'] ?? $key );
+
+			if ( 'line_items' === ( $field['type'] ?? '' ) && array_key_exists( $name, $input ) ) {
+				$values[ $name ] = LineItems::sanitize( $input[ $name ] );
 			}
 		}
 

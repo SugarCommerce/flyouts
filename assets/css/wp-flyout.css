@@ -4142,6 +4142,12 @@
     background: none;
 }
 
+/* A status badge in a row sits on the row's own line. */
+.wp-flyout-records .badge,
+.wp-flyout-records [class*="status-badge"] {
+    vertical-align: middle;
+}
+
 .wp-flyout-section .wp-flyout-records a {
     font-weight: 500;
     text-decoration: none;

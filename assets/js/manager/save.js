@@ -13,7 +13,7 @@ import { api } from '../lib/request';
 import { itemId, stash } from '../lib/store';
 import panel from '../panel/panel';
 import { CLOSE_AFTER, runRowAction } from './actions';
-import { copy } from './clipboard';
+import { copy } from './copy';
 import { confirm } from './confirm';
 import { markClean, refresh } from './dirty';
 import { clearFieldError, clearFieldErrors, showFailure } from './errors';

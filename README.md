@@ -790,7 +790,7 @@ that file, in the footer. No jQuery: it is no dependency of any of them.
 
 | Entry | Handle, loaded by | Modules |
 |---|---|---|
-| `wp-flyout` | `{prefix}-wp-flyout`, on every screen with a panel (`Assets::enqueue()`) | `panel/panel` (open, close, overlay, tabs, focus; the build's `panel`), `panel/escape`, `manager/init`, `manager/load` (trigger, placeholder, load, the panel put in the page), `manager/header`, `manager/steps` (previous and next, J and K), `manager/menu`, `manager/actions` (menu, row and prompt actions), `manager/dirty` (unsaved changes), `manager/confirm`, `manager/save` (Save, Delete, the panel's buttons), `manager/errors` (a refused save under its field), `manager/clipboard`, `manager/skeleton`, `prompt/prompt` (the form an action asks for) |
+| `wp-flyout` | `{prefix}-wp-flyout`, on every screen with a panel (`Assets::enqueue()`) | `panel/panel` (open, close, overlay, tabs, focus; the build's `panel`), `panel/escape`, `manager/init`, `manager/load` (trigger, placeholder, load, the panel put in the page), `manager/header`, `manager/steps` (previous and next, J and K), `manager/menu`, `manager/actions` (menu, row and prompt actions), `manager/dirty` (unsaved changes), `manager/confirm`, `manager/save` (Save, Delete, the panel's buttons), `manager/errors` (a refused save under its field), `manager/copy`, `manager/skeleton`, `prompt/prompt` (the form an action asks for) |
 | `accordion` | `{prefix}-accordion`, when a panel has one | `components/accordion` |
 | `action-buttons` | `{prefix}-action-buttons` | `components/action-buttons`, `components/reload` |
 | `activity` | `{prefix}-activity` | `components/activity` (the note box) |

@@ -12,7 +12,7 @@ namespace SugarCommerce\Flyouts\Traits\Manager;
 use SugarCommerce\Fields\Context\ObjectContext;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
-use SugarCommerce\Fields\Types\AmountType;
+use SugarCommerce\Fields\Types\Composite\AmountType;
 use SugarCommerce\Flyouts\Components;
 use SugarCommerce\Flyouts\Components\FormField;
 use SugarCommerce\Flyouts\Components\LineItems;

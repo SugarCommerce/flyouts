@@ -21,6 +21,8 @@ use SugarCommerce\Flyouts\Flyout;
 /**
  * A flyout's fields: loading a record into them, sanitising what comes
  * back, and telling a component from a field.
+ *
+ * @since 1.0.0
  */
 trait Fields {
 
@@ -97,6 +99,7 @@ trait Fields {
 	 * @param array<string, mixed> $input  Submitted values.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function sanitize( array $fields, array $input ): array {
 		[ $set, $context ] = $this->field_set( $fields, null );
@@ -159,6 +162,7 @@ trait Fields {
 	 * @param mixed                $data   Whatever `load` returned.
 	 *
 	 * @return array{0: FieldSet, 1: ObjectContext}
+	 * @since 1.0.0
 	 */
 	private function field_set( array $fields, $data ): array {
 		$context = new ObjectContext( is_object( $data ) ? $data : null );

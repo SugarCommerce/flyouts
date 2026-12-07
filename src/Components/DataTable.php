@@ -16,6 +16,11 @@ namespace SugarCommerce\Flyouts\Components;
 use SugarCommerce\Flyouts\Renderable;
 use SugarCommerce\Fields\Support\Display;
 
+/**
+ * Rows of data in a table, under column headings.
+ *
+ * @since 1.0.0
+ */
 class DataTable implements Renderable {
 
     /**
@@ -26,9 +31,12 @@ class DataTable implements Renderable {
     private array $config;
 
     /**
-     * Constructor
+     * Take the configuration over the defaults, and give the component an
+     * id when it has none.
      *
      * @param array $config Configuration options
+     *
+     * @since 1.0.0
      */
     public function __construct( array $config = [] ) {
         $this->config = wp_parse_args( $config, self::get_defaults() );
@@ -48,6 +56,7 @@ class DataTable implements Renderable {
      * because it looks like an answer.
      *
      * @return void
+     * @since 1.0.0
      */
     private function warn_about_the_rows_key(): void {
         if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG || ! function_exists( '_doing_it_wrong' ) ) {
@@ -81,6 +90,7 @@ class DataTable implements Renderable {
      * Get default configuration
      *
      * @return array
+     * @since 1.0.0
      */
     private static function get_defaults(): array {
         return [
@@ -97,6 +107,7 @@ class DataTable implements Renderable {
      * Render the component
      *
      * @return string
+     * @since 1.0.0
      */
     #[\Override]
     public function render(): string {
@@ -153,6 +164,8 @@ class DataTable implements Renderable {
      *
      * @param string $key    Column key
      * @param mixed  $column Column config
+     *
+     * @since 1.0.0
      */
     private function render_header_cell( string $key, $column ): void {
         $label = is_array( $column ) ? ( $column['label'] ?? $key ) : $column;
@@ -179,6 +192,8 @@ class DataTable implements Renderable {
      * @param string $key    Column key
      * @param mixed  $column Column config
      * @param array  $row    Row data
+     *
+     * @since 1.0.0
      */
     private function render_body_cell( string $key, $column, array $row ): void {
         $value    = $row[ $key ] ?? '';

@@ -17,9 +17,25 @@ use SugarCommerce\Flyouts\Components\FormField;
 /**
  * Drawing a flyout's fields: the runs between dividers, and the titled,
  * collapsible and aside sections around them.
+ *
+ * @since 1.0.0
  */
 trait Rendering {
 
+	/**
+	 * Draw a flyout's fields, filtered, on the cards their sections name.
+	 *
+	 * Each field goes through the before-render and per-field filters
+	 * first, so the controls are built from what the filters returned. An
+	 * empty field the panel hides is left out, and a field in an aside
+	 * section goes in the side column.
+	 *
+	 * @param array<int|string, array<string, mixed>> $fields The fields' configuration.
+	 * @param mixed                                   $data   The record the `load` callback gave.
+	 *
+	 * @return string The fields' HTML.
+	 * @since 1.0.0
+	 */
 	private function render_fields( array $fields, $data ): string {
 		$fields = apply_filters( "wp_flyout_before_render_fields_{$this->prefix}", $fields, $data );
 

@@ -21,6 +21,8 @@ use SugarCommerce\Flyouts\Flyout;
 /**
  * Registering a flyout, and the search sources and AJAX actions its fields
  * and components ask for.
+ *
+ * @since 1.0.0
  */
 trait Registration {
 
@@ -107,6 +109,7 @@ trait Registration {
 	 * @param array<string, mixed> $field Field configuration.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function searches( array $field ): bool {
 		// Named for what it is, so any field type can have one.
@@ -142,6 +145,7 @@ trait Registration {
 	 * @param string                              $capability The flyout's capability.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function register_search_sources( string $flyout_id, array $fields, string $capability ): array {
 		foreach ( $fields as $key => $field ) {
@@ -186,6 +190,7 @@ trait Registration {
 	 * @param string               $capability The flyout's capability, when it is not yet registered.
 	 *
 	 * @return string The source's name, or empty when it has no callback.
+	 * @since 1.0.0
 	 */
 	public function register_search_source( string $flyout_id, string $field_key, array $field, string $capability = '' ): string {
 		if ( ! self::searches( $field ) ) {
@@ -239,6 +244,7 @@ trait Registration {
 	 * @param array<string, array<string, mixed>> $fields    Field configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function register_field_actions( string $flyout_id, array $fields ): array {
 		$actions = Actions::shared();

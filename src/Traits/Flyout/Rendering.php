@@ -16,6 +16,8 @@ use SugarCommerce\Flyouts\Utils\Icon;
 /**
  * Drawing a flyout: its header and menu, its tabs, and the body inside
  * them.
+ *
+ * @since 1.0.0
  */
 trait Rendering {
 

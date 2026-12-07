@@ -16,6 +16,8 @@ use SugarCommerce\Flyouts\Utils\Icon;
 /**
  * Turning a record's history into events the feed can draw: the types,
  * the parts of each sentence and the notes.
+ *
+ * @since 1.0.0
  */
 trait Events {
 
@@ -171,6 +173,7 @@ trait Events {
 	 *                     that serialises to one.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	private static function time_of( $event ) {
 		if ( is_array( $event ) || $event instanceof ArrayAccess ) {
@@ -271,6 +274,7 @@ trait Events {
 	 * @param mixed $parts What the event gave.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private static function parts( $parts ): array {
 		$clean = [];
@@ -307,6 +311,7 @@ trait Events {
 	 * @param mixed $meta What the event gave.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	private static function meta_words( $meta ): array {
 		$words = [];
@@ -326,6 +331,7 @@ trait Events {
 	 * @param mixed $note What the event gave.
 	 *
 	 * @return array{id: int, content: string, author: string, can_delete: bool}|null
+	 * @since 1.0.0
 	 */
 	private static function note( $note ): ?array {
 		if ( ! is_array( $note ) ) {

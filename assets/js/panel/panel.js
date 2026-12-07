@@ -53,7 +53,7 @@ const panel = {
 	 * Open a panel that is already in the page.
 	 *
 	 * @param {string}  id                The panel's id.
-	 * @param {Object}  [options]
+	 * @param {Object}  [options]         How it opens.
 	 * @param {boolean} [options.instant] Appear in place, without sliding in.
 	 * @param {Element} [options.opener]  What to hand focus back to on close.
 	 * @param {string}  [options.focus]   A selector to focus in place of the first
@@ -215,7 +215,7 @@ const panel = {
 	 * Close a panel, unless a listener to `wpflyout:closing` says not to.
 	 *
 	 * @param {string}  id              The panel's id.
-	 * @param {Object}  [options]
+	 * @param {Object}  [options]       How it closes.
 	 * @param {boolean} [options.force] Close whatever a listener thinks of it.
 	 * @return {boolean} Whether it is closing.
 	 */

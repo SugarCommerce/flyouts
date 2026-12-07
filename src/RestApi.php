@@ -21,11 +21,11 @@ use WP_Error;
 use WP_REST_Request;
 
 /**
- * Class RestApi
- *
  * Handles all REST API routes for flyout load, save, delete, search, and action operations.
  * Routes are registered once globally. Each request resolves the correct Manager and flyout
  * configuration via the Registry singleton.
+ *
+ * @since 1.0.0
  */
 class RestApi {
 
@@ -33,9 +33,10 @@ class RestApi {
 	use Actions;
 
 	/**
-	 * REST namespace.
+	 * The REST namespace this copy of the library's routes are under.
 	 *
-	 * @var string
+	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function rest_namespace(): string {
 		return Runtime::rest_namespace();
@@ -52,6 +53,7 @@ class RestApi {
 	 * Register REST API routes. Safe to call multiple times — only registers once.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function register(): void {
 		if ( self::$routes_registered ) {
@@ -67,6 +69,7 @@ class RestApi {
 	 * Register all REST routes.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function register_routes(): void {
 
@@ -118,6 +121,7 @@ class RestApi {
 	 * Common args shared by all endpoints.
 	 *
 	 * @return array
+	 * @since 1.0.0
 	 */
 	private static function get_common_args(): array {
 		return [
@@ -157,6 +161,7 @@ class RestApi {
 	 * @param mixed $value The submitted id.
 	 *
 	 * @return int|string
+	 * @since 1.0.0
 	 */
 	public static function sanitize_item_id( $value ) {
 		// A string of digits is an integer id that travelled as text, which
@@ -185,6 +190,7 @@ class RestApi {
 	 * @param WP_REST_Request $request Full request object.
 	 *
 	 * @return bool|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function check_permission( WP_REST_Request $request ) {
 		$manager_prefix = self::key_param( $request, 'manager' );
@@ -242,6 +248,7 @@ class RestApi {
 	 * @param string          $name    The parameter.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function key_param( WP_REST_Request $request, string $name ): string {
 		$value = $request->get_param( $name );
@@ -255,6 +262,7 @@ class RestApi {
 	 * @param WP_REST_Request $request Full request object.
 	 *
 	 * @return Manager|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function resolve_manager( WP_REST_Request $request ) {
 		$prefix  = self::key_param( $request, 'manager' );
@@ -279,6 +287,7 @@ class RestApi {
 	 * @param WP_REST_Request $request Full request object.
 	 *
 	 * @return array|WP_Error Flyout config array or error.
+	 * @since 1.0.0
 	 */
 	private static function resolve_flyout( Manager $manager, WP_REST_Request $request ) {
 		$flyout_id = $request->get_param( 'flyout' );

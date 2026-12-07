@@ -15,10 +15,10 @@ declare( strict_types=1 );
 namespace SugarCommerce\Flyouts;
 
 /**
- * Class Registry
- *
  * Stores all Manager instances by their prefix, allowing the REST API
  * to resolve flyout configurations on incoming requests.
+ *
+ * @since 1.0.0
  */
 class Registry {
 
@@ -40,6 +40,7 @@ class Registry {
 	 * Get singleton instance.
 	 *
 	 * @return Registry
+	 * @since 1.0.0
 	 */
 	public static function instance(): Registry {
 		if ( self::$instance === null ) {
@@ -51,6 +52,8 @@ class Registry {
 
 	/**
 	 * Private constructor for singleton.
+	 *
+	 * @since 1.0.0
 	 */
 	private function __construct() {
 	}
@@ -62,6 +65,7 @@ class Registry {
 	 * @param Manager $manager Manager instance.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function register( string $prefix, Manager $manager ): void {
 		self::instance()->managers[ $prefix ] = $manager;
@@ -73,6 +77,7 @@ class Registry {
 	 * @param string $prefix Manager prefix.
 	 *
 	 * @return Manager|null
+	 * @since 1.0.0
 	 */
 	public function get( string $prefix ): ?Manager {
 		return $this->managers[ $prefix ] ?? null;
@@ -84,6 +89,7 @@ class Registry {
 	 * @param string $prefix Manager prefix.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function has( string $prefix ): bool {
 		return isset( $this->managers[ $prefix ] );
@@ -93,6 +99,7 @@ class Registry {
 	 * Get all registered managers.
 	 *
 	 * @return array<string, Manager>
+	 * @since 1.0.0
 	 */
 	public function all(): array {
 		return $this->managers;
@@ -104,6 +111,7 @@ class Registry {
 	 * @param string $prefix Manager prefix.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function unregister( string $prefix ): bool {
 		if ( isset( $this->managers[ $prefix ] ) ) {
@@ -123,6 +131,7 @@ class Registry {
 	 * @param string $id Full flyout identifier.
 	 *
 	 * @return array{prefix: string, flyout_id: string}|null Parsed components or null if invalid.
+	 * @since 1.0.0
 	 */
 	public static function parse_id( string $id ): ?array {
 		$pos = strpos( $id, '_' );
@@ -146,6 +155,7 @@ class Registry {
 	 * @param bool   $create Whether to create the Manager if not found.
 	 *
 	 * @return array{manager: Manager, flyout_id: string}|null Resolved components or null.
+	 * @since 1.0.0
 	 */
 	public static function resolve( string $id, bool $create = false ): ?array {
 		$parts = self::parse_id( $id );

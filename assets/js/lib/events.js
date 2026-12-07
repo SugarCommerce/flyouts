@@ -24,7 +24,7 @@
  *
  * @param {EventTarget} target               The element, or the document.
  * @param {string}      type                 The event's name.
- * @param {Object}      [options]
+ * @param {Object}      [options]            What goes with the event.
  * @param {*}           [options.detail]     What a native listener reads as `event.detail`.
  * @param {Array}       [options.args]       What a jQuery listener is handed after the event;
  *                                           `[ detail ]` when there is a detail, nothing when not.

@@ -48,6 +48,8 @@ class Markup implements Renderable {
 	 * Set it up.
 	 *
 	 * @param array<string, mixed> $config `html`, and optionally `class`.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( array $config = [] ) {
 		$this->config = $config;
@@ -58,6 +60,7 @@ class Markup implements Renderable {
 	 *
 	 * @return string Empty when there is nothing to draw and no class to
 	 *                draw it into later.
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render(): string {

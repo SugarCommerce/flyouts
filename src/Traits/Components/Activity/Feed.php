@@ -21,6 +21,8 @@ use Throwable;
 /**
  * Drawing the feed: each event as a sentence, its icon, its links, its
  * meta and when it happened.
+ *
+ * @since 1.0.0
  */
 trait Feed {
 
@@ -78,6 +80,7 @@ trait Feed {
 	 * @param array<string, mixed> $event  A normalised event.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function item( array $config, array $event ): string {
 		$classes = [ 'wp-flyout-activity-item' ];
@@ -137,6 +140,7 @@ trait Feed {
 	 * @param string $icon `marker`, or `heroicons-outline:receipt-refund`.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function icon( string $icon ): string {
 		$glyph = Icon::render( $icon, [ 'size' => 15 ] );
@@ -154,6 +158,7 @@ trait Feed {
 	 * @param array{id: int, content: string, author: string, can_delete: bool} $note The note.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function delete_button( array $config, array $note ): string {
 		if ( ! is_callable( $config['delete_note'] ) || $note['id'] < 1 || ! $note['can_delete'] ) {
@@ -176,6 +181,7 @@ trait Feed {
 	 * @param array<string, mixed> $event  A normalised event.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function sentence( array $config, array $event ): string {
 		if ( [] === $event['parts'] ) {
@@ -197,6 +203,7 @@ trait Feed {
 	 * @param array<string, mixed> $part A normalised part.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_link_part( array $part ): bool {
 		return isset( $part['url'] ) || isset( $part['flyout'], $part['id'] );
@@ -213,6 +220,7 @@ trait Feed {
 	 * @param array<string, mixed> $part   A normalised part.
 	 *
 	 * @return string Markup.
+	 * @since 1.0.0
 	 */
 	private static function link( array $config, array $part ): string {
 		if ( is_callable( $config['link'] ) ) {
@@ -236,6 +244,7 @@ trait Feed {
 	 * @param array<string, mixed> $event  A normalised event.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function meta( array $config, array $event ): string {
 		$html = '';
@@ -256,6 +265,7 @@ trait Feed {
 	 * @param mixed                $time   The moment, as the event gave it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function time( array $config, $time ): string {
 		if ( null === $time || '' === $time ) {

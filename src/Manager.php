@@ -26,8 +26,6 @@ use SugarCommerce\Flyouts\Traits\Manager\Scripts;
 use SugarCommerce\Flyouts\Traits\Manager\Triggers;
 
 /**
- * Class Manager
- *
  * Orchestrates flyout registration, building, and asset management.
  * All data transport is handled by RestApi via the REST API.
  *
@@ -133,7 +131,8 @@ class Manager {
 	// =========================================================================
 
 	/**
-	 * Constructor.
+	 * Make a plugin's manager under its prefix: add it to the registry,
+	 * register the REST routes and load the assets on admin screens.
 	 *
 	 * @param string $prefix Unique prefix for this manager instance.
 	 *

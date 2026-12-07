@@ -32,6 +32,12 @@ const published = ( entry ) => {
 	window.SugarCommerceFlyouts = { 'sugarcommerce-flyouts': entry };
 };
 
+/**
+ * A script element, as far as resolve() looks at one.
+ *
+ * @param {string} id Its id.
+ * @return {Object} The stand-in.
+ */
 const script = ( id ) => ( { id } );
 
 describe( 'resolve()', () => {

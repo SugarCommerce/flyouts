@@ -17,6 +17,12 @@ use SugarCommerce\Flyouts\Renderable;
 use SugarCommerce\Money\Models\Unit;
 use SugarCommerce\Money\Money;
 
+/**
+ * What a record came to: the subtotal, a discount, other charges, tax,
+ * the total and what was refunded.
+ *
+ * @since 1.0.0
+ */
 class PriceSummary implements Renderable {
 
     /**
@@ -27,9 +33,12 @@ class PriceSummary implements Renderable {
     private array $config;
 
     /**
-     * Constructor
+     * Take the configuration over the defaults, and give the component an
+     * id when it has none.
      *
      * @param array $config Configuration options
+     *
+     * @since 1.0.0
      */
     public function __construct( array $config = [] ) {
         $this->config = wp_parse_args( $config, self::get_defaults() );
@@ -43,6 +52,7 @@ class PriceSummary implements Renderable {
      * Get default configuration
      *
      * @return array
+     * @since 1.0.0
      */
     private static function get_defaults(): array {
         return [
@@ -77,6 +87,7 @@ class PriceSummary implements Renderable {
      * Render the component
      *
      * @return string
+     * @since 1.0.0
      */
     #[\Override]
     public function render(): string {
@@ -139,6 +150,7 @@ class PriceSummary implements Renderable {
      * Check if we have summary lines to render
      *
      * @return bool
+     * @since 1.0.0
      */
     private function has_summary_lines(): bool {
         return $this->config['subtotal'] !== null ||
@@ -151,6 +163,7 @@ class PriceSummary implements Renderable {
      * Check if we have a refund to display
      *
      * @return bool
+     * @since 1.0.0
      */
     private function has_refund(): bool {
         return $this->config['refunded'] !== null && $this->config['refunded'] > 0;
@@ -160,6 +173,8 @@ class PriceSummary implements Renderable {
      * Render a line item
      *
      * @param array $item Item configuration
+     *
+     * @since 1.0.0
      */
     private function render_line_item( array $item ): void {
         $label       = $item['label'] ?? '';
@@ -193,6 +208,7 @@ class PriceSummary implements Renderable {
      * The charges given, each with a label.
      *
      * @return array<int, array{label: string, amount: mixed, key: string}>
+     * @since 1.0.0
      */
     private function charges(): array {
         $charges = [];
@@ -214,6 +230,8 @@ class PriceSummary implements Renderable {
 
     /**
      * Render summary lines (subtotal, discount, charges, tax)
+     *
+     * @since 1.0.0
      */
     private function render_summary_lines(): void {
         $lines = [
@@ -276,6 +294,7 @@ class PriceSummary implements Renderable {
      * @param mixed $amount Amount in the component's unit.
      *
      * @return string
+     * @since 1.0.0
      */
     private function money( $amount ): string {
         return Money::format(

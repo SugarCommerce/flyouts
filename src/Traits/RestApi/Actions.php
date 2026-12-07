@@ -17,6 +17,8 @@ use WP_REST_Response;
 /**
  * The action route: a footer, menu or field action run against a record,
  * found among the flyout's own and its fields'.
+ *
+ * @since 1.0.0
  */
 trait Actions {
 
@@ -26,6 +28,7 @@ trait Actions {
 	 * @param WP_REST_Request $request Full request object.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function handle_action( WP_REST_Request $request ) {
 		$manager = self::resolve_manager( $request );
@@ -110,6 +113,7 @@ trait Actions {
 	 * @param mixed    ...$args  Arguments to pass.
 	 *
 	 * @return mixed|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function run( callable $callback, string $what, ...$args ) {
 		try {
@@ -258,6 +262,7 @@ trait Actions {
 	 * @param string               $action_key Action key to find.
 	 *
 	 * @return array{callback: callable, capability: string}|null Null when no field declares it.
+	 * @since 1.0.0
 	 */
 	private static function find_action( array $config, string $action_key ): ?array {
 		// An empty key matches nothing. `required` on the route argument only
@@ -311,6 +316,7 @@ trait Actions {
 	 * @param array<string, mixed> $field Field configuration.
 	 *
 	 * @return array<string, callable>
+	 * @since 1.0.0
 	 */
 	private static function field_actions( array $field ): array {
 		$type    = (string) ( $field['type'] ?? '' );

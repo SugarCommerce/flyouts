@@ -24,6 +24,8 @@ namespace SugarCommerce\Flyouts;
  * the rest. A library several plugins bundle must not declare any: Strauss
  * renames them per plugin, and an unprefixed copy guarded by
  * function_exists() quietly runs whichever plugin loaded first.
+ *
+ * @since 1.0.0
  */
 final class Flyouts {
 

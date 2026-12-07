@@ -26,10 +26,11 @@
  *
  * cookies.json is {"admin": "https://site/wp-admin/", "cookies": [{"name",
  * "value"}]} for an administrator (the auth and logged-in cookies). Set
- * CHROME to the browser to drive. It clears the panels' stored values
- * first, writes results.json and screenshots under shots/ beside the
- * cookie file, prints a type-by-column table, and exits non-zero when any
- * cell fails or the page logged an error.
+ * CHROME to the browser to drive (default Google Chrome in /Applications),
+ * and VERBOSE to print every fill and every save's answer. It clears the
+ * panels' stored values first, writes results.json and screenshots under
+ * shots/ beside the cookie file, prints a type-by-column table, and exits
+ * non-zero when any cell fails or the page logged an error.
  */
 
 'use strict';
@@ -47,6 +48,12 @@ fs.mkdirSync( shots, { recursive: true } );
 const PAGE = 'admin.php?page=playground-field-panels';
 const PANELS = only ? only.split( ',' ) : [ 'every', 'nested', 'variants' ];
 const FLY = '.wp-flyout.active';
+/**
+ * Wait a while.
+ *
+ * @param {number} ms Milliseconds.
+ * @return {Promise} Settled when they have passed.
+ */
 const wait = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
 const SHOWN = 'const shown = ( e ) => !! e && e.getClientRects().length > 0 && "hidden" !== getComputedStyle( e ).visibility;';
 
@@ -66,6 +73,15 @@ const MARKERS = {
 	],
 };
 
+/**
+ * Check each layout field of a panel drew one tab or accordion with its
+ * label, and mark the result in a column.
+ *
+ * @param {Object} page   The browser page.
+ * @param {string} panel  The panel's name.
+ * @param {string} column The column to mark: `renders`, `reinit`, `mobile`.
+ * @return {Promise} Settled once every marker is checked.
+ */
 async function markers( page, panel, column ) {
 	for ( const m of MARKERS[ panel ] || [] ) {
 		const found = await page.evaluate( ( fly, type, label ) => {
@@ -92,6 +108,12 @@ let stage = 'start';
  * Page helpers
  * ------------------------------------------------------------------------- */
 
+/**
+ * Start the browser with the administrator's cookies, and collect what
+ * goes wrong on the page: console errors, page errors, failed requests.
+ *
+ * @return {Promise<Object>} `{ browser, page }`.
+ */
 async function launch() {
 	const browser = await puppeteer.launch( {
 		executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -126,10 +148,23 @@ async function launch() {
 	return { browser, page };
 }
 
+/**
+ * Load the playground's Fields in panels page.
+ *
+ * @param {Object} page The browser page.
+ * @return {Promise} Settled once the page is idle.
+ */
 async function load( page ) {
 	await page.goto( info.admin + PAGE, { waitUntil: 'networkidle2', timeout: 90000 } );
 }
 
+/**
+ * Open a panel from its trigger and wait for its fields to be drawn.
+ *
+ * @param {Object} page  The browser page.
+ * @param {string} panel The panel's name.
+ * @return {Promise} Settled once it is open.
+ */
 async function open( page, panel ) {
 	await page.click( `.wp-flyout-trigger[data-flyout="${ panel }"]` );
 	await page.waitForSelector( `${ FLY } .wp-flyout-field`, { timeout: 30000 } );
@@ -137,6 +172,13 @@ async function open( page, panel ) {
 	await wait( 1200 );
 }
 
+/**
+ * Close the open panel, discarding any changes, and force it shut if it
+ * will not go.
+ *
+ * @param {Object} page The browser page.
+ * @return {Promise} Settled once it is closed.
+ */
 async function close( page ) {
 	await page.click( `${ FLY } .wp-flyout-close` );
 	await wait( 400 );
@@ -151,6 +193,12 @@ async function close( page ) {
 	await wait( 600 );
 }
 
+/**
+ * Press Save and wait for the page to reload or the panel to refuse.
+ *
+ * @param {Object} page The browser page.
+ * @return {Promise<string>} `saved`, or what stopped it.
+ */
 async function save( page ) {
 	const nav = page.waitForNavigation( { waitUntil: 'networkidle2', timeout: 60000 } ).then( () => 'saved', ( e ) => 'no reload: ' + e.message );
 	await page.click( `${ FLY } .wp-flyout-save` );
@@ -164,6 +212,13 @@ async function save( page ) {
 	return result;
 }
 
+/**
+ * What the page says is stored for a panel's option.
+ *
+ * @param {Object} page  The browser page.
+ * @param {string} panel The panel's name.
+ * @return {Promise<Object>} The stored values, by key.
+ */
 async function stored( page, panel ) {
 	return page.evaluate( ( id ) => {
 		const pre = document.getElementById( 'sc-playground-field-panels-stored' );
@@ -174,6 +229,9 @@ async function stored( page, panel ) {
 
 /**
  * The top-level fields of the open panel, in order: key and type.
+ *
+ * @param {Object} page The browser page.
+ * @return {Promise<Array>} `{ key, type }` for each.
  */
 async function fields( page ) {
 	return page.evaluate( ( fly ) => [ ...document.querySelectorAll( fly + ' [data-field-key]' ) ]
@@ -184,6 +242,13 @@ async function fields( page ) {
 		} ) ), FLY );
 }
 
+/**
+ * The wrapper of one top-level field of the open panel.
+ *
+ * @param {Object} page The browser page.
+ * @param {string} key  The field's key.
+ * @return {Promise<Object|null>} Its element handle, or null.
+ */
 async function handle( page, key ) {
 	const all = await page.$$( `${ FLY } [data-field-key="${ key }"]` );
 	for ( const el of all ) {
@@ -197,6 +262,9 @@ async function handle( page, key ) {
 /**
  * Bring a field into view: its panel tab, its field-kit tab, its accordion,
  * its card.
+ *
+ * @param {Object} el The field's element handle.
+ * @return {Promise} Settled once it is scrolled to.
  */
 async function reveal( el ) {
 	await el.evaluate( ( e ) => {
@@ -239,6 +307,9 @@ async function reveal( el ) {
 
 /**
  * What a field would send, as name=value lines.
+ *
+ * @param {Object} el The field's element handle.
+ * @return {Promise<string[]>} The lines.
  */
 function snapshot( el ) {
 	return el.evaluate( ( e ) => {
@@ -267,6 +338,9 @@ function snapshot( el ) {
  * The parts of a field its script adds, counted: a second copy of any of
  * them on a second open is a script that ran twice, none is one that did not
  * run.
+ *
+ * @param {Object} el The field's element handle.
+ * @return {Promise<Object>} The count of each part, by name.
  */
 function signature( el ) {
 	return el.evaluate( ( e ) => {
@@ -290,6 +364,14 @@ function signature( el ) {
  * (0 or 1), so the second round sends something different.
  * ------------------------------------------------------------------------- */
 
+/**
+ * Type into an input inside a field, replacing what was there.
+ *
+ * @param {Object} el       The field's element handle.
+ * @param {string} selector The input, inside it.
+ * @param {string} text     What to type.
+ * @return {Promise} Settled once typed and changed.
+ */
 async function typeInto( el, selector, text ) {
 	const input = await el.$( selector );
 	if ( ! input ) throw new Error( 'no ' + selector );
@@ -299,6 +381,14 @@ async function typeInto( el, selector, text ) {
 	await input.evaluate( ( i ) => i.dispatchEvent( new Event( 'change', { bubbles: true } ) ) );
 }
 
+/**
+ * Set a control's value directly and say so with input and change events.
+ *
+ * @param {Object} el       The field's element handle.
+ * @param {string} selector The control, inside it.
+ * @param {string} value    The value.
+ * @return {Promise} Settled once set; rejected when there is no control.
+ */
 async function setValue( el, selector, value ) {
 	const ok = await el.evaluate( ( e, s, v ) => {
 		const i = e.querySelector( s );
@@ -311,6 +401,13 @@ async function setValue( el, selector, value ) {
 	if ( ! ok ) throw new Error( 'no ' + selector );
 }
 
+/**
+ * Click the label of the radio or checkbox with a value.
+ *
+ * @param {Object} el    The field's element handle.
+ * @param {string} value The option's value.
+ * @return {Promise} Settled once clicked; rejected when there is no option.
+ */
 async function clickLabel( el, value ) {
 	const ok = await el.evaluate( ( e, v ) => {
 		const i = [ ...e.querySelectorAll( 'input' ) ].find( ( x ) => x.value === v && ( 'radio' === x.type || 'checkbox' === x.type ) );
@@ -330,6 +427,12 @@ async function clickLabel( el, value ) {
 /**
  * Pick from a combobox through its list: type, wait for the options, check
  * the list is on screen and not clipped by the panel, click one.
+ *
+ * @param {Object} page  The browser page.
+ * @param {Object} el    The field's element handle.
+ * @param {string} query What to type; empty to open the list.
+ * @param {number} nth   Which of the options to pick.
+ * @return {Promise<string>} The option picked.
  */
 async function combobox( page, el, query, nth = 0 ) {
 	const input = await el.$( 'input[role="combobox"]' );
@@ -393,6 +496,12 @@ async function combobox( page, el, query, nth = 0 ) {
 
 /**
  * Choose an attachment in the media modal opened from a button.
+ *
+ * @param {Object} page           The browser page.
+ * @param {Object} el             The field's element handle.
+ * @param {string} buttonSelector The button that opens the modal.
+ * @param {number} nth            Which attachment to choose.
+ * @return {Promise} Settled once the modal is closed.
  */
 async function media( page, el, buttonSelector, nth ) {
 	const button = await el.$( buttonSelector );
@@ -430,6 +539,15 @@ async function media( page, el, buttonSelector, nth ) {
 	await wait( 300 );
 }
 
+/**
+ * Choose an icon in the icon field's dialog, checking the dialog is not
+ * under the panel.
+ *
+ * @param {Object} page The browser page.
+ * @param {Object} el   The field's element handle.
+ * @param {number} nth  Which icon to choose.
+ * @return {Promise} Settled once the dialog is closed.
+ */
 async function icon( page, el, nth ) {
 	const button = await el.$( '.field-kit__icon-button' );
 	await button.click();
@@ -455,6 +573,15 @@ async function icon( page, el, nth ) {
 	}
 }
 
+/**
+ * Type into a rich text field: its visual editor when that is showing, its
+ * text area otherwise.
+ *
+ * @param {Object} page The browser page.
+ * @param {Object} el   The field's element handle.
+ * @param {string} text What to type.
+ * @return {Promise<string>} `visual` or `textarea`: which was typed into.
+ */
 async function editor( page, el, text ) {
 	const frame = await el.$( 'iframe' );
 	if ( frame && await frame.evaluate( ( f ) => !! f.offsetParent ) ) {
@@ -471,6 +598,14 @@ async function editor( page, el, text ) {
 	return 'textarea';
 }
 
+/**
+ * Pick a post, page, user or term by searching for a common letter.
+ *
+ * @param {Object} page  The browser page.
+ * @param {Object} el    The field's element handle.
+ * @param {number} round 0 or 1: the second round picks the second match.
+ * @return {Promise<string>} The option picked.
+ */
 async function relational( page, el, round ) {
 	// Search by a letter most sample titles have; the second round takes the
 	// second match. A source with few items -- a taxonomy of two terms --
@@ -729,15 +864,35 @@ const FILL = {
 	html: async () => 'display',
 };
 
+/**
+ * The separator a tags field splits on: `|` in the playground.
+ *
+ * @return {string} The separator.
+ */
 function separatorOf() {
 	return '|';
 }
 
+/**
+ * Choose an option of a radio, button group or card choice that is not
+ * chosen now.
+ *
+ * @param {Object} el The field's element handle.
+ * @param {number} r  0 or 1: the round, which decides the option.
+ * @return {Promise} Settled once chosen.
+ */
 async function pickChoice( el, r ) {
 	const values = await el.$$eval( 'input[type="radio"]', ( list ) => list.filter( ( i ) => ! i.checked ).map( ( i ) => i.value ) );
 	await clickLabel( el, values[ r ? 0 : values.length - 1 ] );
 }
 
+/**
+ * Press a repeater's or list's Add button, checking it adds one row.
+ *
+ * @param {Object} page The browser page.
+ * @param {Object} el   The field's element handle.
+ * @return {Promise} Settled once the row is added.
+ */
 async function addRow( page, el ) {
 	const before = await el.evaluate( ( e ) => e.querySelectorAll( '.field-kit__repeater-row, .field-kit__list-item, [data-row], .field-kit__repeater-rows > *' ).length );
 	const button = await el.evaluateHandle( ( e ) => [ ...e.querySelectorAll( 'button' ) ].filter( ( b ) => b.offsetParent && /^(add|\+)/i.test( b.textContent.trim() ) && ! b.closest( '.field-kit__repeater-rows > *' ) ).pop() );
@@ -750,6 +905,12 @@ async function addRow( page, el ) {
 	}
 }
 
+/**
+ * The last row of a repeater.
+ *
+ * @param {Object} el The field's element handle.
+ * @return {Promise<Object>} The row's element handle.
+ */
 async function lastRow( el ) {
 	const rows = await el.$$( '.field-kit__repeater-rows > *' );
 	if ( ! rows.length ) throw new Error( 'no rows' );
@@ -758,6 +919,11 @@ async function lastRow( el ) {
 
 /**
  * Fill every field inside a group, a row or a file entry, by its type.
+ *
+ * @param {Object} page  The browser page.
+ * @param {Object} scope The group's, row's or entry's element handle.
+ * @param {number} round 0 or 1, so the second round sends something different.
+ * @return {Promise} Settled once filled.
  */
 async function fillWithin( page, scope, round ) {
 	const subs = await scope.$$( '[data-field-key]' );
@@ -794,11 +960,27 @@ async function fillWithin( page, scope, round ) {
  * ------------------------------------------------------------------------- */
 
 const results = {};
+/**
+ * The results row for one field of one panel, made the first time.
+ *
+ * @param {string} panel The panel's name.
+ * @param {string} key   The field's key.
+ * @param {string} type  The field's type.
+ * @return {Object} The row.
+ */
 const cell = ( panel, key, type ) => {
 	const id = panel + ':' + key;
 	results[ id ] = results[ id ] || { panel, key, type, renders: '', saves: '', reloads: '', reinit: '', mobile: '', notes: [] };
 	return results[ id ];
 };
+/**
+ * Mark one column of a row: a failure stays a failure.
+ *
+ * @param {Object}         c      The row.
+ * @param {string}         column The column.
+ * @param {boolean|string} ok     Whether it passed, or `n/a`.
+ * @param {string}         note   Why it failed, kept with the row.
+ */
 const mark = ( c, column, ok, note ) => {
 	if ( false === ok || 'fail' === c[ column ] ) {
 		c[ column ] = 'fail';
@@ -811,7 +993,12 @@ const mark = ( c, column, ok, note ) => {
 };
 
 /**
- * Fill the whole open panel; returns per key: { before, after, note, error }.
+ * Fill the whole open panel, then fill what a condition revealed.
+ *
+ * @param {Object} page  The browser page.
+ * @param {string} panel The panel's name.
+ * @param {number} round 0 or 1, so the second round sends something different.
+ * @return {Promise<Object>} Per key: `{ type, before, after, note, error, jsErrors }`.
  */
 async function fillPanel( page, panel, round ) {
 	const list = await fields( page );
@@ -868,6 +1055,12 @@ async function fillPanel( page, panel, round ) {
 	return done;
 }
 
+/**
+ * What every top-level field of the open panel would send, and its parts.
+ *
+ * @param {Object} page The browser page.
+ * @return {Promise<Object>} Per key: `{ type, snap, sig }`.
+ */
 async function readPanel( page ) {
 	const list = await fields( page );
 	const map = {};
@@ -878,8 +1071,27 @@ async function readPanel( page ) {
 	return map;
 }
 
+/**
+ * Whether two values are the same, compared as JSON.
+ *
+ * @param {*} a One.
+ * @param {*} b The other.
+ * @return {boolean} Whether they match.
+ */
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
+/**
+ * Mark each field after a round: whether filling changed it, the save
+ * stored it and the panel opened again showed it.
+ *
+ * @param {string} panel      The panel's name.
+ * @param {Object} filled     What fillPanel() returned.
+ * @param {string} saveResult What save() returned.
+ * @param {Object} store      What was stored, by key.
+ * @param {Object} reread     What readPanel() returned after the save.
+ * @param {string} column     `saves` for the first round, `reinit` for the second.
+ * @param {Object} sigFirst   The first open's readPanel(), unused.
+ */
 function judgeRound( panel, filled, saveResult, store, reread, column, sigFirst ) {
 	for ( const [ key, f ] of Object.entries( filled ) ) {
 		const c = cell( panel, key, f.type );
@@ -921,6 +1133,13 @@ function judgeRound( panel, filled, saveResult, store, reread, column, sigFirst 
 
 let reference = null;
 
+/**
+ * The parts each field's script adds on the playground's Fields page,
+ * outside a panel, to compare a panel's with.
+ *
+ * @param {Object} page The browser page.
+ * @return {Promise<Object>} Each field's signature(), by key.
+ */
 async function referenceSignatures( page ) {
 	await page.goto( info.admin + 'admin.php?page=playground-fields', { waitUntil: 'networkidle2', timeout: 90000 } );
 	await wait( 1500 );
@@ -938,6 +1157,14 @@ async function referenceSignatures( page ) {
 	return map;
 }
 
+/**
+ * Run both rounds on one panel: open, check, fill, save, reopen; then fill
+ * and save again on a second open without a reload.
+ *
+ * @param {Object} page  The browser page.
+ * @param {string} panel The panel's name.
+ * @return {Promise<Object>} What the last open read, for the later checks.
+ */
 async function runPanel( page, panel ) {
 	// Round one: fresh page, first open.
 	await load( page );
@@ -991,6 +1218,14 @@ async function runPanel( page, panel ) {
 	return reread2;
 }
 
+/**
+ * Open every panel in turn, the first again at the end, and check each
+ * field's parts match its first open.
+ *
+ * @param {Object} page   The browser page.
+ * @param {Object} firsts What runPanel() returned, by panel.
+ * @return {Promise} Settled once every panel is checked.
+ */
 async function rowOfPanels( page, firsts ) {
 	await load( page );
 	const order = PANELS.concat( PANELS[ 0 ] );
@@ -1008,6 +1243,14 @@ async function rowOfPanels( page, firsts ) {
 	}
 }
 
+/**
+ * At 390 pixels wide, check each panel draws the same parts, fits, and
+ * fills.
+ *
+ * @param {Object} page   The browser page.
+ * @param {Object} firsts What runPanel() returned, by panel.
+ * @return {Promise} Settled once every panel is checked.
+ */
 async function phone( page, firsts ) {
 	await page.setViewport( { width: 390, height: 844, isMobile: true, hasTouch: false } );
 	for ( const panel of PANELS ) {

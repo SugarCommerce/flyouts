@@ -33,6 +33,8 @@ use InvalidArgumentException;
  * public methods for reading them back. Nothing ever called any of the five.
  * They described a component browser that was never built, and a description
  * nobody reads is a comment that has to be kept true.
+ *
+ * @since 1.0.0
  */
 class Components {
 
@@ -215,6 +217,8 @@ class Components {
 	 *
 	 * @return void
 	 * @throws InvalidArgumentException When the class is missing or does not exist.
+	 *
+	 * @since 1.0.0
 	 */
 	public static function register( string $type, array $config ): void {
 		if ( ! isset( $config['class'] ) ) {
@@ -243,6 +247,7 @@ class Components {
 	 * Every registered component.
 	 *
 	 * @return array<string, array{class: class-string, data: string|string[], asset: string|null}>
+	 * @since 1.0.0
 	 */
 	public static function all(): array {
 		return array_merge( self::COMPONENTS, self::$custom );
@@ -254,6 +259,7 @@ class Components {
 	 * @param string $type Component type.
 	 *
 	 * @return array{class: class-string, data: string|string[], asset: string|null}|null
+	 * @since 1.0.0
 	 */
 	public static function get( string $type ): ?array {
 		return self::$custom[ $type ] ?? self::COMPONENTS[ $type ] ?? null;
@@ -265,6 +271,7 @@ class Components {
 	 * @param string $type Component type to check.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_component( string $type ): bool {
 		return null !== self::get( $type );
@@ -278,6 +285,7 @@ class Components {
 	 * @param string $prefix The manager's prefix, which scopes the filter.
 	 *
 	 * @return object|null Null when the type is not a component.
+	 * @since 1.0.0
 	 */
 	public static function create( string $type, array $config, string $prefix = '' ) {
 		$component = self::get( $type );
@@ -302,6 +310,7 @@ class Components {
 	 * @param array  $config The field's configuration.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	public static function get_asset( string $type, array $config = [] ): ?string {
 		// A header only needs the media frame when it can be edited, which is
@@ -331,6 +340,7 @@ class Components {
 	 * @param mixed  $data      Data source, object or array.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public static function resolve_data( string $type, string $field_key, $data ): array {
 		$component = self::get( $type );
@@ -379,6 +389,7 @@ class Components {
 	 * @param mixed  $data Data source, object or array.
 	 *
 	 * @return mixed Null when it is not there.
+	 * @since 1.0.0
 	 */
 	public static function resolve_value( string $key, $data ) {
 		return Resolve::value( $data, $key );

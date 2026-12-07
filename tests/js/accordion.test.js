@@ -9,9 +9,21 @@ import { bindAccordions } from '../../assets/js/components/accordion';
 
 beforeAll( bindAccordions );
 
+/**
+ * One accordion section's markup.
+ *
+ * @param {boolean} open Whether it starts open.
+ * @return {string} The section.
+ */
 const section = ( open ) =>
 	`<div class="accordion-section${ open ? ' is-open' : '' }"><button class="accordion-header" aria-expanded="${ open }">H</button><div class="accordion-content" ${ open ? '' : 'style="display:none"' }>C</div></div>`;
 
+/**
+ * Put an accordion of two sections on the page, the second open.
+ *
+ * @param {boolean} multiple Whether more than one may be open at once.
+ * @return {Element[]} Its sections.
+ */
 const draw = ( multiple ) => {
 	document.body.innerHTML = `<div class="wp-flyout-accordion" data-allow-multiple="${ multiple }">${ section( false ) }${ section( true ) }</div>`;
 

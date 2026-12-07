@@ -18,6 +18,12 @@ use SugarCommerce\Flyouts\Utils\Icon;
 use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Support\Button;
 
+/**
+ * What a panel shows where there is nothing yet: an icon, a line saying
+ * so and, if it helps, a button to add the first one.
+ *
+ * @since 1.0.0
+ */
 class EmptyState implements Renderable {
 
     /**
@@ -28,9 +34,12 @@ class EmptyState implements Renderable {
     private array $config;
 
     /**
-     * Constructor
+     * Take the configuration over the defaults, and give the component an
+     * id when it has none.
      *
      * @param array $config Configuration options
+     *
+     * @since 1.0.0
      */
     public function __construct( array $config = [] ) {
         $this->config = wp_parse_args( $config, self::get_defaults() );
@@ -45,6 +54,7 @@ class EmptyState implements Renderable {
      * Get default configuration
      *
      * @return array
+     * @since 1.0.0
      */
     private static function get_defaults(): array {
         return [
@@ -64,6 +74,7 @@ class EmptyState implements Renderable {
      * Render the component
      *
      * @return string
+     * @since 1.0.0
      */
     #[\Override]
     public function render(): string {
@@ -103,6 +114,8 @@ class EmptyState implements Renderable {
 
     /**
      * Render the action button/link
+     *
+     * @since 1.0.0
      */
     private function render_action(): void {
         $attributes = new Attributes( (array) $this->config['action_attrs'] );

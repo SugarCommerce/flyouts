@@ -17,6 +17,8 @@ use WP_REST_Response;
 /**
  * The record routes: loading a flyout's markup, saving what it posts, and
  * deleting the record.
+ *
+ * @since 1.0.0
  */
 trait Records {
 
@@ -28,6 +30,7 @@ trait Records {
 	 * @param WP_REST_Request $request Full request object.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function handle_load( WP_REST_Request $request ) {
 		$manager = self::resolve_manager( $request );
@@ -85,6 +88,7 @@ trait Records {
 	 * @param WP_REST_Request $request Full request object.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function handle_save( WP_REST_Request $request ) {
 		$manager = self::resolve_manager( $request );
@@ -189,6 +193,7 @@ trait Records {
 	 * @param WP_REST_Request $request Full request object.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function handle_delete( WP_REST_Request $request ) {
 		$manager = self::resolve_manager( $request );

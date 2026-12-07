@@ -153,7 +153,7 @@ export function close( flyout ) {
  *
  * @param {Element}  flyout            The panel.
  * @param {Object}   form              What the action asked for.
- * @param {Object}   options
+ * @param {Object}   options           What the prompt asks, and what is done with the answer.
  * @param {Function} options.submit    Given the fields; returns a promise of the answer.
  * @param {Function} [options.done]    Given the answer, once it is a success.
  * @param {Element}  [options.opener]  What to hand focus back to.

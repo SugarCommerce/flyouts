@@ -41,9 +41,27 @@ const TEMPLATE = `
 		<td><button type="button" data-action="remove-item">x</button>{{unknown}}</td>
 	</tr>`;
 
+/**
+ * One line's markup.
+ *
+ * @param {number} index    Its place in the list.
+ * @param {number} id       The item's id.
+ * @param {number} price    Its unit price.
+ * @param {number} quantity How many.
+ * @return {string} The row.
+ */
 const row = ( index, id, price, quantity = 1 ) =>
 	`<tr class="line-item" data-item-id="${ id }"><td><input type="hidden" name="items[${ index }][id]" value="${ id }"></td><td><input type="number" name="items[${ index }][quantity]" value="${ quantity }" class="quantity-input" data-action="update-quantity"></td><td><span data-price="${ price }"></span></td><td><span class="item-total"></span></td><td><button type="button" data-action="remove-item">x</button></td></tr>`;
 
+/**
+ * Put a line-items component on the page.
+ *
+ * @param {Object} options          How it is set up.
+ * @param {string} options.money    The unit prices are in: `major` or `minor`.
+ * @param {string} options.currency The currency code.
+ * @param {string} options.rows     Its rows' markup; none for an empty list.
+ * @return {HTMLElement} The component.
+ */
 const draw = ( { money = 'major', currency = 'USD', rows = '' } = {} ) => {
 	document.body.innerHTML = `<div class="wp-flyout-line-items" data-currency="${ currency }" data-locale="en-US" data-money="${ money }" data-show-quantity="1" data-manager="shop" data-flyout="order" data-details-key="details" data-empty-text="Nothing yet">
 		<select class="product-ajax-select"><option value="">Pick</option><option value="5">Five</option><option value="9">Nine</option></select>

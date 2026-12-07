@@ -19,7 +19,7 @@ import { stash } from '../lib/store';
  * the one it replaces is answered no.
  *
  * @param {Element} flyout           The panel.
- * @param {Object}  options
+ * @param {Object}  options          What the dialog asks.
  * @param {string}  options.title    The question.
  * @param {string}  [options.text]   What it means, if it needs saying.
  * @param {string}  [options.accept] The word for yes.

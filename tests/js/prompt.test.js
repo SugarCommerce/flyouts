@@ -60,12 +60,38 @@ beforeEach( () => {
 	opener.focus();
 } );
 
+/**
+ * The prompt open over the panel.
+ *
+ * @return {Element|null} The dialog.
+ */
 const dialog = () => flyout.querySelector( '.wp-flyout-prompt' );
+
+/**
+ * One of the prompt's fields.
+ *
+ * @param {string} name Its name.
+ * @return {Element|null} The field.
+ */
 const control = ( name ) => dialog().querySelector( `[name="${ name }"]` );
+
+/**
+ * Type into one of the prompt's fields, as a person would.
+ *
+ * @param {string} name  The field's name.
+ * @param {string} value What is typed.
+ */
 const type = ( name, value ) => {
 	control( name ).value = value;
 	control( name ).dispatchEvent( new Event( 'input', { bubbles: true } ) );
 };
+/**
+ * Press a key on whatever has focus.
+ *
+ * @param {string} name  The key: `Escape`, `Tab`.
+ * @param {Object} extra More of the event: `shiftKey`.
+ * @return {KeyboardEvent} The event, to ask whether it was cancelled.
+ */
 const key = ( name, extra = {} ) => {
 	const event = new KeyboardEvent( 'keydown', {
 		key: name,
@@ -78,6 +104,11 @@ const key = ( name, extra = {} ) => {
 
 	return event;
 };
+/**
+ * Wait for what was queued to run.
+ *
+ * @return {Promise} Settled after the next task.
+ */
 const settle = () => new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
 
 describe( 'the form', () => {

@@ -15,6 +15,8 @@ use SugarCommerce\Flyouts\Utils\Runtime;
 
 /**
  * The buttons and links that open a flyout.
+ *
+ * @since 1.0.0
  */
 trait Triggers {
 
@@ -124,9 +126,9 @@ trait Triggers {
 	 *
 	 * REST nonce is global (via wp_localize_script), so no per-flyout nonce needed.
 	 *
-	 * @param string $flyout_id Flyout identifier.
-	 * @param array  $data      Data attributes.
-	 * @param string $class     Additional CSS classes.
+	 * @param string $flyout_id  Flyout identifier.
+	 * @param array  $data       Data attributes.
+	 * @param string $class_name Additional CSS classes.
 	 *
 	 * @return array Attributes array.
 	 * @since 1.0.0

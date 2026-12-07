@@ -16,8 +16,6 @@ use SugarCommerce\Flyouts\Utils\Icon;
 use SugarCommerce\Text\Display\Color;
 
 /**
- * Class Identity
- *
  * Who or what a panel is about, drawn in its header: a picture, and a few
  * quiet facts after the subtitle.
  *

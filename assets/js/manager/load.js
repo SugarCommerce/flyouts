@@ -82,7 +82,7 @@ export function extractConfig( trigger ) {
  * of them can replace a half-edited form without saying so.
  *
  * @param {Object}  config          What extractConfig() made of a trigger.
- * @param {Object}  [options]
+ * @param {Object}  [options]       How it opens.
  * @param {boolean} [options.force] Replace what is open without asking.
  * @param {string}  [options.focus] A selector to focus once it is open.
  */

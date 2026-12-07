@@ -19,8 +19,6 @@ use SugarCommerce\Flyouts\Renderable;
 use SugarCommerce\Flyouts\Utils\Icon;
 
 /**
- * Class Stats
- *
  * Renders statistical metric cards in a grid layout.
  *
  * @since 1.0.0
@@ -36,7 +34,8 @@ class Stats implements Renderable {
 	private array $config;
 
 	/**
-	 * Constructor
+	 * Take the configuration over the defaults, give the component an id when
+	 * it has none, and treat items that are not a list as none.
 	 *
 	 * @param array $config Configuration options
 	 *

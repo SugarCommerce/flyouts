@@ -22,6 +22,8 @@ use SugarCommerce\Flyouts\Utils\Runtime;
 /**
  * Loading the scripts and styles on the admin pages that open a flyout, and
  * only there.
+ *
+ * @since 1.0.0
  */
 trait Scripts {
 
@@ -92,6 +94,7 @@ trait Scripts {
 	 * package's terms.
 	 *
 	 * @return array{scripts: string[], styles: string[], code_editors: string[], editor: bool}
+	 * @since 1.0.0
 	 */
 	private function field_dependencies(): array {
 		$fields = [];

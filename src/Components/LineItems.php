@@ -20,6 +20,12 @@ use SugarCommerce\Money\Models\Unit;
 use SugarCommerce\Money\Money;
 use SugarCommerce\Fields\Attributes;
 
+/**
+ * The lines of an order or invoice: each item's picture, name, quantity
+ * and price, a total, and a search to add another.
+ *
+ * @since 1.0.0
+ */
 class LineItems implements Renderable {
 
     /**
@@ -30,9 +36,12 @@ class LineItems implements Renderable {
     private array $config;
 
     /**
-     * Constructor
+     * Take the configuration over the defaults, give the component an id when
+     * it has none, and treat items that are not a list as none.
      *
      * @param array $config Configuration options
+     *
+     * @since 1.0.0
      */
     public function __construct( array $config = [] ) {
         $this->config = wp_parse_args( $config, self::get_defaults() );
@@ -59,6 +68,7 @@ class LineItems implements Renderable {
      * @param mixed $rows What was posted.
      *
      * @return array<int, array{id: int, quantity: int, price: int, name: string, thumbnail: string}>
+     * @since 1.0.0
      */
     public static function sanitize( mixed $rows ): array {
         $clean = [];
@@ -95,6 +105,7 @@ class LineItems implements Renderable {
      * and another in a consumer passing minor units.
      *
      * @return void
+     * @since 1.0.0
      */
     private function warn_about_unnamed_rows(): void {
         if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) {
@@ -123,6 +134,7 @@ class LineItems implements Renderable {
      * Get default configuration
      *
      * @return array
+     * @since 1.0.0
      */
     private static function get_defaults(): array {
         return [
@@ -156,6 +168,7 @@ class LineItems implements Renderable {
      * at 99.99 totalled 198.00.
      *
      * @return int Total in minor units.
+     * @since 1.0.0
      */
     private function calculate_total(): int {
         $total = 0;
@@ -173,6 +186,7 @@ class LineItems implements Renderable {
      * @param mixed $amount A price in the component's unit.
      *
      * @return int
+     * @since 1.0.0
      */
     private function to_minor( $amount ): int {
         return Money::minor( $amount, (string) $this->config['currency'], Unit::of( $this->config['money'] ) );
@@ -182,6 +196,7 @@ class LineItems implements Renderable {
      * Render the component
      *
      * @return string
+     * @since 1.0.0
      */
     #[\Override]
     public function render(): string {
@@ -241,6 +256,8 @@ class LineItems implements Renderable {
      *
      * The source is registered by the manager when the field is normalized,
      * and its name means nothing to anyone who has not registered it.
+     *
+     * @since 1.0.0
      */
     private function render_product_selector(): void {
         $source = (string) ( $this->config['search_source'] ?? '' );
@@ -262,6 +279,8 @@ class LineItems implements Renderable {
 
     /**
      * Render items table
+     *
+     * @since 1.0.0
      */
     private function render_items_table(): void {
         if ( empty( $this->config['items'] ) ) {
@@ -302,6 +321,8 @@ class LineItems implements Renderable {
      *
      * @param array $item  Item data
      * @param int   $index Item index
+     *
+     * @since 1.0.0
      */
     private function render_item_row( array $item, int $index ): void {
         // As given, in the component's unit, for the attribute the script
@@ -380,6 +401,8 @@ class LineItems implements Renderable {
 
     /**
      * Render total section
+     *
+     * @since 1.0.0
      */
     private function render_total(): void {
         $total = $this->calculate_total();
@@ -396,6 +419,8 @@ class LineItems implements Renderable {
 
     /**
      * Render JavaScript template for dynamic items
+     *
+     * @since 1.0.0
      */
     private function render_item_template(): void {
         ?>
@@ -462,6 +487,7 @@ class LineItems implements Renderable {
      * @param int $amount Amount in minor units.
      *
      * @return string
+     * @since 1.0.0
      */
     private function money( int $amount ): string {
         return Money::format( $amount, [ 'currency' => $this->config['currency'] ] );

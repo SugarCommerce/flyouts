@@ -17,6 +17,12 @@ namespace SugarCommerce\Flyouts\Components;
 use SugarCommerce\Fields\Support\Button;
 use SugarCommerce\Flyouts\Renderable;
 
+/**
+ * Buttons that each run an action over REST, with a confirmation, a busy
+ * state and the answer shown when it comes back.
+ *
+ * @since 1.0.0
+ */
 class ActionButtons implements Renderable {
 
     /**
@@ -27,9 +33,12 @@ class ActionButtons implements Renderable {
     private array $config;
 
     /**
-     * Constructor
+     * Take the configuration over the defaults, and give the component an
+     * id when it has none.
      *
      * @param array $config Configuration options
+     *
+     * @since 1.0.0
      */
     public function __construct( array $config = [] ) {
         $this->config = wp_parse_args( $config, self::get_defaults() );
@@ -43,6 +52,7 @@ class ActionButtons implements Renderable {
      * Get default configuration
      *
      * @return array
+     * @since 1.0.0
      */
     private static function get_defaults(): array {
         return [
@@ -58,6 +68,7 @@ class ActionButtons implements Renderable {
      * Render the component
      *
      * @return string
+     * @since 1.0.0
      */
     #[\Override]
     public function render(): string {
@@ -91,6 +102,8 @@ class ActionButtons implements Renderable {
      * Render single button
      *
      * @param array $button Button configuration
+     *
+     * @since 1.0.0
      */
     private function render_button( array $button ): void {
         $defaults = [

@@ -17,6 +17,8 @@ use WP_Error;
 /**
  * The feed's requests: adding and deleting a note, the next page, and
  * redrawing the feed after either.
+ *
+ * @since 1.0.0
  */
 trait Requests {
 
@@ -208,6 +210,7 @@ trait Requests {
 	 * @param array<string, mixed> $config The field.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	private static function per_page( array $config ): int {
 		return max( 1, min( self::MAX, (int) ( $config['number'] ?? self::PER_PAGE ) ) );
@@ -219,6 +222,7 @@ trait Requests {
 	 * @param array<string, mixed> $config The field.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	private static function step( array $config ): int {
 		return max( 1, (int) ( $config['step'] ?? self::per_page( $config ) ) );
@@ -230,6 +234,7 @@ trait Requests {
 	 * @param mixed $id The id.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function has_record( $id ): bool {
 		return is_scalar( $id ) && '' !== (string) $id && '0' !== (string) $id;

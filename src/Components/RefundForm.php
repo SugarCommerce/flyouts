@@ -21,6 +21,12 @@ use SugarCommerce\Flyouts\Renderable;
 use SugarCommerce\Money\Models\Unit;
 use SugarCommerce\Money\Money;
 
+/**
+ * A refund, full or partial, issued from inside the panel: it opens in
+ * place and posts to the action endpoint.
+ *
+ * @since 1.0.0
+ */
 class RefundForm implements Renderable {
 
 	/**
@@ -42,9 +48,12 @@ class RefundForm implements Renderable {
 	];
 
 	/**
-	 * Constructor
+	 * Take the configuration over the defaults, and give the component an
+	 * id when it has none.
 	 *
 	 * @param array $config Configuration options
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( array $config = [] ) {
 		$this->config = wp_parse_args( $config, [
@@ -77,6 +86,7 @@ class RefundForm implements Renderable {
 	 * 0.1 + 0.2 is not, and a refund cap is not a figure to leave to that.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	private function get_refundable(): int {
 		$currency = strtoupper( (string) $this->config['currency'] );
@@ -93,6 +103,7 @@ class RefundForm implements Renderable {
 	 * @param mixed $amount Amount, in the field's `money` unit.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	private function to_minor( $amount ): int {
 		return Money::minor(
@@ -108,6 +119,7 @@ class RefundForm implements Renderable {
 	 * @param int|float|string $amount Amount, in the field's `money` unit.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function format_amount( $amount ): string {
 		$currency = strtoupper( (string) $this->config['currency'] );
@@ -127,6 +139,7 @@ class RefundForm implements Renderable {
 	 * @param int $amount Amount in minor units.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function format_minor( int $amount ): string {
 		$currency = strtoupper( (string) $this->config['currency'] );
@@ -144,6 +157,7 @@ class RefundForm implements Renderable {
 	 * @param int $amount Amount in minor units.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function format_decimal( int $amount ): string {
 		return Money::decimal( $amount, strtoupper( (string) $this->config['currency'] ), false );
@@ -153,6 +167,7 @@ class RefundForm implements Renderable {
 	 * Render the component
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render(): string {
@@ -292,6 +307,7 @@ class RefundForm implements Renderable {
 	 * Render fully refunded state
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_fully_refunded(): string {
 		$amount_paid = $this->config['amount_paid'];

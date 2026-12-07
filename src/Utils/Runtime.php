@@ -41,6 +41,8 @@ use SugarCommerce\Plugin\Build;
  * namespace. In a prefixed build `__NAMESPACE__` begins with the consumer's
  * prefix ("MyPlugin\SugarCommerce\Flyouts\Utils"), unique per plugin
  * by construction, so every key comes out distinct with no configuration.
+ *
+ * @since 1.0.0
  */
 final class Runtime {
 
@@ -65,6 +67,7 @@ final class Runtime {
 	 * prefixed build.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function prefix(): string {
 		return self::prefix_for( __NAMESPACE__ );
@@ -92,6 +95,7 @@ final class Runtime {
 	 * @param string $under The namespace this class is compiled under, prefixed or not.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function prefix_for( string $under ): string {
 		$build = Build::name( $under, self::OWN_SEGMENTS );
@@ -103,6 +107,7 @@ final class Runtime {
 	 * Get the REST namespace for this build.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function rest_namespace(): string {
 		return self::prefix() . '/v1';
@@ -114,6 +119,7 @@ final class Runtime {
 	 * @param string $suffix Optional handle suffix.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function handle( string $suffix = '' ): string {
 		return '' === $suffix ? self::prefix() : self::prefix() . '-' . $suffix;
@@ -125,6 +131,7 @@ final class Runtime {
 	 * @param string $suffix Optional key suffix.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function key( string $suffix = '' ): string {
 		$base = str_replace( '-', '_', self::prefix() );
@@ -141,6 +148,7 @@ final class Runtime {
 	 * @param string $suffix Optional name suffix.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function js_object( string $suffix = '' ): string {
 		$parts = preg_split( '/[^A-Za-z0-9]+/', self::prefix(), -1, PREG_SPLIT_NO_EMPTY ) ?: [];

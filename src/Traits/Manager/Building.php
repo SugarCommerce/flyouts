@@ -17,6 +17,8 @@ use SugarCommerce\Money\Models\Unit;
 /**
  * Building a flyout for one record: its tabs, its fields and its footer
  * actions.
+ *
+ * @since 1.0.0
  */
 trait Building {
 

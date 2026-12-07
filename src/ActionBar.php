@@ -16,6 +16,11 @@ namespace SugarCommerce\Flyouts;
 use SugarCommerce\Fields\Support\Button;
 use SugarCommerce\Flyouts\Renderable;
 
+/**
+ * A row of buttons at the foot of a form or dialog.
+ *
+ * @since 1.0.0
+ */
 class ActionBar implements Renderable {
 
     /**
@@ -38,9 +43,12 @@ class ActionBar implements Renderable {
     ];
 
     /**
-     * Constructor
+     * Take the configuration over the defaults, give the bar an id when it
+     * has none, and fill in each button's defaults.
      *
      * @param array $config Configuration options
+     *
+     * @since 1.0.0
      */
     public function __construct( array $config = [] ) {
         $this->config = wp_parse_args( $config, self::DEFAULTS );
@@ -60,6 +68,7 @@ class ActionBar implements Renderable {
      * @param array $action Action config
      *
      * @return array
+     * @since 1.0.0
      */
     private function process_action( array $action ): array {
         return wp_parse_args( $action, [
@@ -77,6 +86,7 @@ class ActionBar implements Renderable {
      * Render the component
      *
      * @return string
+     * @since 1.0.0
      */
     #[\Override]
     public function render(): string {
@@ -105,6 +115,8 @@ class ActionBar implements Renderable {
      * Render a single button
      *
      * @param array $action Action configuration
+     *
+     * @since 1.0.0
      */
     private function render_button( array $action ): void {
         $attributes = (array) $action['attrs'];

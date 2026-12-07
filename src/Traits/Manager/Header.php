@@ -15,6 +15,8 @@ use SugarCommerce\Text\Display\Color;
 /**
  * Dressing a flyout's header: its title and subtitle, steps, tags and the
  * header menu.
+ *
+ * @since 1.0.0
  */
 trait Header {
 

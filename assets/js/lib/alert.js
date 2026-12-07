@@ -47,7 +47,7 @@ export function dismiss( alert ) {
  *
  * @param {string}  message               What to say.
  * @param {string}  [type]                success, info, warning or error.
- * @param {Object}  [options]
+ * @param {Object}  [options]             How it is shown.
  * @param {Element} [options.target]      Where; the first panel body otherwise.
  * @param {boolean} [options.prepend]     At the top of it.
  * @param {number}  [options.timeout]     Milliseconds before it goes by itself.

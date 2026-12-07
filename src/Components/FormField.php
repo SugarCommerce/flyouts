@@ -37,6 +37,8 @@ namespace SugarCommerce\Flyouts\Components;
  * rather than dropped: `ajax_select` is the fields package's `ajax`, and `data_callback`
  * is a value resolved at render time, which the fields package has no notion of because
  * a field set reads its values from a context.
+ *
+ * @since 1.0.0
  */
 class FormField {
 
@@ -72,6 +74,7 @@ class FormField {
 	 * @param array<string, mixed> $config Flyout field configuration.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public static function to_field( array $config ): array {
 		$type = (string) ( $config['type'] ?? 'text' );
@@ -177,6 +180,7 @@ class FormField {
 	 * @param array<string, mixed> $config Flyout field configuration.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function to_field_group( array $config ): array {
 		$discount = 'discount_config' === $config['type'];
@@ -275,6 +279,7 @@ class FormField {
 	 * @param array<string, mixed> $config Flyout field configuration.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function currency_options( array $config ): array {
 		$codes = (array) ( $config['currencies'] ?? [] );
@@ -294,6 +299,7 @@ class FormField {
 	 * @param mixed $item A file manager row.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function to_field_file( $item ): array {
 		$item = (array) $item;
@@ -315,6 +321,7 @@ class FormField {
 	 * @param string               $inner  The rendered control.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function wrap( array $config, string $inner ): string {
 		return sprintf(

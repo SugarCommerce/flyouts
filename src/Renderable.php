@@ -18,8 +18,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Flyouts;
 
 /**
- * Interface Renderable
- *
  * Defines the contract for renderable components.
  *
  * @since 1.0.0

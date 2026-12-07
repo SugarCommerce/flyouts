@@ -17,6 +17,12 @@ namespace SugarCommerce\Flyouts\Components;
 use SugarCommerce\Flyouts\Renderable;
 use SugarCommerce\Flyouts\Utils\Icon;
 
+/**
+ * The top of a panel: the record's name, a picture -- which the media
+ * library can replace -- and a few facts about it.
+ *
+ * @since 1.0.0
+ */
 class Header implements Renderable {
 
     /**
@@ -27,9 +33,13 @@ class Header implements Renderable {
     private array $config;
 
     /**
-     * Constructor
+     * Take the configuration over the defaults, give the header an id when it
+     * has none, keep the thumbnail between 32 and 200 pixels wide, and find
+     * its picture from an attachment when no address was given.
      *
      * @param array $config Configuration options
+     *
+     * @since 1.0.0
      */
     public function __construct( array $config = [] ) {
         $this->config = wp_parse_args( $config, self::get_defaults() );
@@ -72,6 +82,7 @@ class Header implements Renderable {
      * Get default configuration
      *
      * @return array
+     * @since 1.0.0
      */
     private static function get_defaults(): array {
         return [
@@ -109,6 +120,7 @@ class Header implements Renderable {
      * Get the inline style string for the configured thumbnail dimensions.
      *
      * @return string
+     * @since 1.0.0
      */
     private function get_size_style(): string {
         $width = $this->config['thumbnail_width'];
@@ -120,6 +132,7 @@ class Header implements Renderable {
      * Render the component
      *
      * @return string
+     * @since 1.0.0
      */
     #[\Override]
     public function render(): string {
@@ -274,6 +287,7 @@ class Header implements Renderable {
      * puts back exactly this when an image is removed.
      *
      * @return string
+     * @since 1.0.0
      */
     private function placeholder_icon(): string {
         $icon = Icon::render( $this->config['icon'] );
@@ -285,6 +299,7 @@ class Header implements Renderable {
      * Render badges
      *
      * @return void
+     * @since 1.0.0
      */
     private function render_badges(): void {
         foreach ( $this->config['badges'] as $badge ) {
@@ -320,6 +335,7 @@ class Header implements Renderable {
      * says what it is a picture of. Given both, the picture is drawn.
      *
      * @return void
+     * @since 1.0.0
      */
     private function render_meta(): void {
         foreach ( $this->config['meta'] as $meta ) {

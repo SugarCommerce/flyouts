@@ -15,6 +15,8 @@ use SugarCommerce\Flyouts\Manager;
 /**
  * What a flyout's header says: its title, subtitle, eyebrow, badge, tags,
  * menu and the identity it is about.
+ *
+ * @since 1.0.0
  */
 trait Header {
 

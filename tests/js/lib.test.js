@@ -68,6 +68,11 @@ afterEach( () => {
 	jQuery( document ).off();
 } );
 
+/**
+ * The panel the tests draw.
+ *
+ * @return {HTMLElement} The panel.
+ */
 const flyout = () => document.getElementById( 'p' );
 
 describe( 'alerts', () => {

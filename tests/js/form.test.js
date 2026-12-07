@@ -12,6 +12,12 @@ import { layout } from './support/layout';
 
 beforeAll( layout );
 
+/**
+ * Put a form on the page.
+ *
+ * @param {string} markup What goes inside it.
+ * @return {HTMLFormElement} The form.
+ */
 const form = ( markup ) => {
 	document.body.innerHTML = `<form>${ markup }</form>`;
 

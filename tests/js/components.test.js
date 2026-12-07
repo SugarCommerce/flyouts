@@ -97,7 +97,13 @@ afterEach( () => {
 	vi.useRealTimers();
 } );
 
-// A panel the manager opened: its configuration is where the manager keeps it.
+/**
+ * Put a panel the manager opened on the page: its configuration is where
+ * the manager keeps it.
+ *
+ * @param {string} body The markup inside its form.
+ * @return {HTMLElement} The panel.
+ */
 const panel = ( body ) => {
 	document.body.innerHTML = `<div class="wp-flyout" id="p"><div class="wp-flyout-body"><form><input type="hidden" name="id" value="7">${ body }</form></div></div>`;
 

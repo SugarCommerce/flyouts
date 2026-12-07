@@ -19,8 +19,6 @@ use SugarCommerce\Flyouts\Renderable;
 use SugarCommerce\Flyouts\Utils\Icon;
 
 /**
- * Class Accordion
- *
  * Renders expandable/collapsible content sections.
  *
  * @since 1.0.0
@@ -36,7 +34,8 @@ class Accordion implements Renderable {
     private array $config;
 
     /**
-     * Constructor
+     * Take the configuration over the defaults, and give the component an
+     * id when it has none.
      *
      * @param array    $config       {
      *                               Configuration options

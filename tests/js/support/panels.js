@@ -18,7 +18,7 @@ export const trigger = ( id, extra = '' ) =>
 /**
  * A panel as the load route draws it.
  *
- * @param {Object} [options]
+ * @param {Object} [options]        What the panel holds.
  * @param {string} [options.id]     The record's id.
  * @param {string} [options.fields] The form's fields.
  * @param {string} [options.extra]  More of the panel's body.

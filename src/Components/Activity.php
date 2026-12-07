@@ -106,6 +106,8 @@ class Activity implements Renderable {
 	 * Set it up.
 	 *
 	 * @param array<string, mixed> $config Configuration options; see self::defaults().
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( array $config = [] ) {
 		$this->config = self::configure( $config );
@@ -204,6 +206,7 @@ class Activity implements Renderable {
 	 * nothing to attach a note to -- and for a feed with nowhere to send one.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render(): string {
@@ -236,6 +239,7 @@ class Activity implements Renderable {
 	 * change to the record, and Save does not send it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_compose(): string {
 		$id = (string) $this->config['id'] . '-note';
@@ -264,6 +268,7 @@ class Activity implements Renderable {
 	 * @param mixed $value The value.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function text( $value ): string {
 		return is_scalar( $value ) ? (string) $value : '';

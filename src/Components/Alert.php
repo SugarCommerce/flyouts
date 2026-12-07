@@ -16,6 +16,12 @@ namespace SugarCommerce\Flyouts\Components;
 use SugarCommerce\Flyouts\Renderable;
 use SugarCommerce\Flyouts\Utils\Icon;
 
+/**
+ * A message in one of four styles -- success, error, warning, info --
+ * which can be dismissed.
+ *
+ * @since 1.0.0
+ */
 class Alert implements Renderable {
 
     /**
@@ -38,9 +44,12 @@ class Alert implements Renderable {
     ];
 
     /**
-     * Constructor
+     * Take the configuration over the defaults, and give the component an
+     * id when it has none.
      *
      * @param array $config Configuration options
+     *
+     * @since 1.0.0
      */
     public function __construct( array $config = [] ) {
         $this->config = wp_parse_args( $config, self::get_defaults() );
@@ -54,6 +63,7 @@ class Alert implements Renderable {
      * Get default configuration
      *
      * @return array
+     * @since 1.0.0
      */
     private static function get_defaults(): array {
         return [
@@ -70,6 +80,7 @@ class Alert implements Renderable {
      * Render the component
      *
      * @return string
+     * @since 1.0.0
      */
     #[\Override]
     public function render(): string {

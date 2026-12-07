@@ -87,6 +87,12 @@ afterEach( () => {
 	vi.useRealTimers();
 } );
 
+/**
+ * Click a record's trigger and wait for its panel.
+ *
+ * @param {number} id The record.
+ * @return {Promise<HTMLElement>} The panel.
+ */
 const open = async ( id = 7 ) => {
 	document.querySelector( `.wp-flyout-trigger[data-id="${ id }"]` ).click();
 	await flush( vi );
@@ -94,11 +100,23 @@ const open = async ( id = 7 ) => {
 	return document.getElementById( `wp-flyout-order-${ id }` );
 };
 
+/**
+ * Type into a field as a person would: set it, then say so.
+ *
+ * @param {HTMLInputElement} input The field.
+ * @param {string}           value What is typed.
+ */
 const type = ( input, value ) => {
 	input.value = value;
 	input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
 };
 
+/**
+ * The events of one name that were heard, in order.
+ *
+ * @param {string} wanted The event's name.
+ * @return {Array} Each as `[ name, target, ...args ]`.
+ */
 const heardOf = ( wanted ) => heard.filter( ( [ name ] ) => name === wanted );
 
 describe( 'opening', () => {

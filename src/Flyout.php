@@ -21,8 +21,6 @@ use SugarCommerce\Flyouts\Traits\Flyout\Rendering;
 use SugarCommerce\Flyouts\Utils\Runtime;
 
 /**
- * Class Flyout
- *
  * Main flyout container for rendering slide-out panels.
  *
  * @since 1.0.0
@@ -133,7 +131,7 @@ class Flyout {
     private string $footer = '';
 
     /**
-     * Constructor
+     * Make a panel with its id, its configuration over the defaults.
      *
      * @param string $id     Unique identifier for this flyout
      * @param array  $config Optional configuration array

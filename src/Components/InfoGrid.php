@@ -18,6 +18,11 @@ use SugarCommerce\Flyouts\Renderable;
 use SugarCommerce\Flyouts\Utils\Icon;
 use SugarCommerce\Fields\Support\Display;
 
+/**
+ * Labels and their values, laid out in a grid.
+ *
+ * @since 1.0.0
+ */
 class InfoGrid implements Renderable {
 
     /**
@@ -28,9 +33,12 @@ class InfoGrid implements Renderable {
     private array $config;
 
     /**
-     * Constructor
+     * Take the configuration over the defaults, and give the component an
+     * id when it has none.
      *
      * @param array $config Configuration options
+     *
+     * @since 1.0.0
      */
     public function __construct( array $config = [] ) {
         $this->config = wp_parse_args( $config, self::get_defaults() );
@@ -44,6 +52,7 @@ class InfoGrid implements Renderable {
      * Get default configuration
      *
      * @return array
+     * @since 1.0.0
      */
     private static function get_defaults(): array {
         return [
@@ -59,6 +68,7 @@ class InfoGrid implements Renderable {
      * Render the component
      *
      * @return string
+     * @since 1.0.0
      */
     #[\Override]
     public function render(): string {
@@ -163,6 +173,7 @@ class InfoGrid implements Renderable {
      * @param string               $value Its value, as markup or text.
      *
      * @return array{0: string, 1: string} The picture and the button, as markup.
+     * @since 1.0.0
      */
     private static function extras( array $item, string $value ): array {
         $given = is_scalar( $item['value'] ?? null ) ? trim( (string) $item['value'] ) : '';
@@ -191,6 +202,8 @@ class InfoGrid implements Renderable {
      * Render a single grid item
      *
      * @param array $item Item configuration
+     *
+     * @since 1.0.0
      */
     private function render_item( array $item ): void {
         if ( empty( $item['label'] ) ) {

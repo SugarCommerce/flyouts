@@ -1341,6 +1341,67 @@
 }
 
 /* ========================================
+   PERSON (Components\Person::card())
+   ======================================== */
+
+/* Their picture, their name and their address beside it; lines and tags
+   under the name keep the picture beside the name. */
+.wp-flyout-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.wp-flyout-person.has-more {
+    align-items: flex-start;
+}
+
+.wp-flyout-person > svg,
+.wp-flyout-person > img {
+    flex: 0 0 auto;
+    border-radius: 50%;
+}
+
+.wp-flyout-person__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.wp-flyout-person__name {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wp-flyout-person__name a {
+    text-decoration: none;
+}
+
+.wp-flyout-person__name a:hover {
+    text-decoration: underline;
+}
+
+.wp-flyout-person__email {
+    overflow: hidden;
+    color: var(--wp-flyout-text-muted);
+    font-size: 13px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wp-flyout-person__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+/* ========================================
    INFO GRID
    ======================================== */
 

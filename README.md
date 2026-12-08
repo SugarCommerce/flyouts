@@ -725,6 +725,26 @@ rule across the card:
 echo $person_html . InfoGrid::grid( $rows, [ 'divided' => true ] );
 ```
 
+`Person::card()` is that person: their picture, their name -- the way to
+them, often -- with their address quietly under it, any lines about them
+under that, and a row of tags (badges). The picture, the name, the lines and
+the tags are markup the caller escapes; the address is text. The name and
+the address shorten before they widen the panel, and with lines or tags the
+picture stays beside the name. A person with neither a name nor an address
+draws nothing.
+
+```php
+use SugarCommerce\Flyouts\Components\Person;
+
+echo Person::card( [
+	'avatar' => get_avatar( $email, 40 ),
+	'name'   => '<a href="' . esc_url( $customer_url ) . '">' . esc_html( $name ) . '</a>',
+	'email'  => $email,
+	'lines'  => [ '<span class="my-summary">' . esc_html( $since ) . '</span>' ],
+	'tags'   => [ $first_order_badge ],
+] ) . InfoGrid::grid( $rows, [ 'divided' => true ] );
+```
+
 ## A chart
 
 `chart` is a small area chart of one record over time -- what a discount

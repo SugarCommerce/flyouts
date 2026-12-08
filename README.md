@@ -725,6 +725,45 @@ rule across the card:
 echo $person_html . InfoGrid::grid( $rows, [ 'divided' => true ] );
 ```
 
+## A chart
+
+`chart` is a small area chart of one record over time -- what a discount
+has earned, a product's sales -- drawn as an SVG (the text package's
+`Sparkline`), in the admin's own colour, with no charting library. Each
+point is a `value` and a `label`, the sentence that says it; `load` returns
+them at the field's key with the rest of its configuration:
+
+```php
+Flyouts::register( 'shop_product', [
+	'title'  => __( 'Product', 'my-plugin' ),
+	'fields' => [
+		'sales' => [ 'type' => 'chart' ],
+	],
+	'load'   => fn( $id ) => (object) [
+		'sales' => [
+			'points'  => [
+				[ 'value' => 0, 'label' => __( '1 Dec: nothing', 'my-plugin' ) ],
+				[ 'value' => 4900, 'label' => __( '2 Dec: £49.00 from 1 order', 'my-plugin' ) ],
+			],
+			'summary' => __( '£49.00 from 1 order since 1 Dec.', 'my-plugin' ),
+			'start'   => __( '1 Dec', 'my-plugin' ),
+			'end'     => __( 'Today', 'my-plugin' ),
+			'empty'   => __( 'A chart appears after the second sale.', 'my-plugin' ),
+		],
+	],
+] );
+```
+
+It says what it shows in words as well as the picture: `summary` labels the
+SVG and is printed under it, and the `chart` script shows a point's `label`
+there instead -- with a rule down the plot and a dot on the line -- as the
+pointer moves along it, or as the arrow keys, Home and End do once the chart
+has focus; leaving puts the summary back. Without the script each point
+still has its sentence as a tooltip. `start` and `end` are written under the
+two ends. With fewer than two points there is no line: the chart prints
+`empty` in the quiet grey, or nothing when there is none. The values are
+any unit -- only their shape is drawn -- and the highest touches the top.
+
 ## Who may edit what
 
 A flyout's `capability` decides who may open it, save it and press its
@@ -842,6 +881,7 @@ that file, in the footer. No jQuery: it is no dependency of any of them.
 | `image-picker` | `{prefix}-image-picker`, with core's media frame | `components/image-picker` |
 | `line-items` | `{prefix}-line-items` | `components/line-items` |
 | `refund-form` | `{prefix}-refund-form` | `components/refund-form`, `components/reload` |
+| `chart` | `{prefix}-chart` | `components/chart` (the point under the pointer or the keys) |
 
 The manager's, the alert's and the prompt's handles (`{prefix}-manager`,
 `-alert`, `-prompt`) are still registered, with no file of their own: each

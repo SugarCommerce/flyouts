@@ -70,6 +70,9 @@ final class RenderEveryComponentTest extends TestCase {
 				'currency' => 'USD',
 			],
 			'form_field'     => [ 'name' => 'title', 'label' => 'Title' ],
+			'chart'          => [
+				'points' => [ [ 'value' => 1, 'label' => 'One' ], [ 'value' => 2, 'label' => 'Two' ] ],
+			],
 		];
 
 		return $configs[ $type ] ?? [];

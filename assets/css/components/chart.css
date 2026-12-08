@@ -1,0 +1,96 @@
+/**
+ * WP Flyout - Chart Component
+ *
+ * A line in the admin's own colour with the same colour fading out under
+ * it, at a size that fits on a card; a rule and a dot where the pointer
+ * is, the two ends' dates under it, and the sentence of the point shown.
+ */
+
+.wp-flyout-chart {
+	grid-column: 1 / -1;
+	min-width: 0;
+	margin: 0;
+	color: var(--wp-flyout-primary);
+}
+
+.wp-flyout-chart:focus {
+	outline: 0;
+}
+
+.wp-flyout-chart:focus-visible .wp-flyout-chart-plot {
+	outline: 2px solid var(--wp-flyout-primary);
+	outline-offset: 4px;
+	border-radius: 4px;
+}
+
+.wp-flyout-chart-plot {
+	position: relative;
+	height: 120px;
+}
+
+.wp-flyout-chart-svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.wp-flyout-chart-hit {
+	fill: transparent;
+}
+
+/* Where the pointer is: a rule down the plot and a dot on the line. */
+.wp-flyout-chart-rule {
+	stroke: #c4c7cc;
+	stroke-width: 1;
+}
+
+.wp-flyout-chart-dot {
+	position: absolute;
+	width: 8px;
+	height: 8px;
+	margin: -5px 0 0 -5px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: currentColor;
+	box-shadow: 0 0 0 1px currentColor;
+	pointer-events: none;
+}
+
+.wp-flyout-chart-rule[hidden],
+.wp-flyout-chart-dot[hidden] {
+	display: none;
+}
+
+.wp-flyout-chart-ends {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid #f0f0f2;
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--wp-flyout-text-muted, #5c5f66);
+}
+
+.wp-flyout-chart-readout {
+	min-height: 20px;
+	margin-top: 10px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--wp-flyout-text, #1f2124);
+}
+
+/* Fewer than two points: said quietly where the line would be. */
+.wp-flyout-chart-empty {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--wp-flyout-text-muted, #5c5f66);
+}
+
+@media screen and (max-width: 600px) {
+	.wp-flyout-chart-plot {
+		height: 96px;
+	}
+}

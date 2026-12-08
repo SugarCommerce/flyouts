@@ -82,6 +82,13 @@ class Components {
 			'data'  => 'items',
 			'asset' => 'stats',
 		],
+		// A small area chart of one record over time, which says the
+		// point under the pointer or the arrow keys. See Components\Chart.
+		'chart'          => [
+			'class' => Components\Chart::class,
+			'data'  => [ 'points', 'summary', 'start', 'end', 'empty' ],
+			'asset' => 'chart',
+		],
 
 		// ---- Interactive ----
 		'action_buttons' => [

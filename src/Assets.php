@@ -104,6 +104,11 @@ class Assets {
 			'style'  => 'css/components/stats.css',
 			'deps'   => [],
 		],
+		'chart'          => [
+			'script' => 'chart',
+			'style'  => 'css/components/chart.css',
+			'deps'   => [],
+		],
 		'refund-form' => [
 			'script' => 'refund-form',
 			'style'  => 'css/components/refund-form.css',

@@ -1101,7 +1101,7 @@ differs from what was committed.
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later
+* WordPress 7.2 or later
 * `sugarcommerce/dates`, `fields`, `money` and `text` (colours)
 
 ## License

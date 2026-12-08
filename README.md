@@ -372,6 +372,28 @@ with an ellipsis, `wp-flyout-col-left` starts at the left,
 on a phone. A column with none of them is a figure, set right. A paragraph
 with the class `wp-flyout-more` under the table is the link to the rest.
 
+A cell's callback can draw two shapes the stylesheet lays out. A thing with
+a picture is `wp-flyout-with-thumb`: the picture (`wp-flyout-thumb`, or
+`wp-flyout-thumb wp-flyout-thumb--none` round an icon for a thing with none)
+and a `wp-flyout-thumb-label`, whose children are lines one under another --
+the name, then what it is. A thing and a little about it is
+`wp-flyout-stack`: a `wp-flyout-stack-title` over a `wp-flyout-stack-meta`,
+`is-muted` struck through for one that is over and done with, and
+`wp-flyout-stack--truncate` for each line on one line, cut short with an
+ellipsis (put the whole in a `title`), in a list of many where a long name
+would make its row as tall as the name is long:
+
+```html
+<span class="wp-flyout-stack wp-flyout-stack--truncate">
+	<span class="wp-flyout-stack-title" title="A very long product name">A very long product name</span>
+	<span class="wp-flyout-stack-meta">£12.00 · Draft</span>
+</span>
+```
+
+A card's title can be a field of its own -- a `custom` field drawing an
+`<h3 class="wp-flyout-section-title">` -- when it carries a figure known only
+once the record is loaded; the card's grid spaces it as it spaces a field.
+
 ## Cards
 
 A form is easier to fill in as a page of titled cards than as tabs: nothing

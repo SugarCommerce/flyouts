@@ -208,6 +208,19 @@ final class StylesheetTest extends TestCase {
 	}
 
 	/**
+	 * The shapes a cell or a card's markup draws: a stack cut to one line a
+	 * line, a picture's label as lines, and a title drawn among the fields
+	 * spaced by the grid alone.
+	 */
+	public function test_markup_shapes_a_plugin_draws(): void {
+		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/wp-flyout.css' );
+
+		$this->assertMatchesRegularExpression( '/\.wp-flyout-stack--truncate \.wp-flyout-stack-title,\s*\.wp-flyout-stack--truncate \.wp-flyout-stack-meta\s*\{[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap;/', $css );
+		$this->assertMatchesRegularExpression( '/\.wp-flyout-thumb-label\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;/', $css );
+		$this->assertMatchesRegularExpression( '/\.wp-flyout-section-fields \.wp-flyout-section-title\s*\{\s*margin:\s*0;/', $css );
+	}
+
+	/**
 	 * The dot between the facts under a name ends a line, never starts one.
 	 */
 	public function test_a_separator_never_starts_a_line(): void {

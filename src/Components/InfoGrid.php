@@ -60,6 +60,7 @@ class InfoGrid implements Renderable {
 			'class'       => '',
 			'items'       => [],
 			'columns'     => 2,
+			'divided'     => false,
 			'empty_value' => '—',
         ];
     }
@@ -80,6 +81,10 @@ class InfoGrid implements Renderable {
 			'wp-flyout-info-grid',
 			'columns-' . $this->config['columns'],
         ];
+
+        if ( ! empty( $this->config['divided'] ) ) {
+            $classes[] = 'is-divided';
+        }
 
         if ( ! empty( $this->config['class'] ) ) {
             $classes[] = $this->config['class'];
@@ -112,23 +117,29 @@ class InfoGrid implements Renderable {
      * the labels and titles are escaped here. A row with no label or no
      * value is left out, so a fact a record does not have takes no room.
      *
+     * `divided` sets the grid apart from what the card drew above it -- a
+     * person, a payment -- by a rule across the card, with room either
+     * side of it.
+     *
      *     InfoGrid::grid( [
      *         [ 'label' => 'Country', 'value' => $flag . esc_html( $country ) ],
      *         [ 'label' => 'Browser', 'value' => esc_html( 'Chrome on a Mac' ), 'title' => $user_agent ],
-     *     ] );
+     *     ], [ 'divided' => true ] );
      *
      * @param array<int, array{label?: string, value?: string, title?: string}> $rows Each a `label`,
      *                                         a `value` (markup, already escaped) and optionally a
      *                                         `title` shown on hover.
-     * @param array{columns?: int, class?: string}                              $args How many columns
-     *                                         (2), and a class of the caller's own.
+     * @param array{columns?: int, divided?: bool, class?: string}             $args How many columns
+     *                                         (2), whether a rule sets it apart from
+     *                                         what is above it (false), and a class
+     *                                         of the caller's own.
      *
      * @return string Markup. Empty when no row has anything to say.
      * @since 1.0.0
      */
     public static function grid( array $rows, array $args = [] ): string {
         $columns = max( 1, (int) ( $args['columns'] ?? 2 ) );
-        $class   = trim( 'wp-flyout-info-grid columns-' . $columns . ' ' . (string) ( $args['class'] ?? '' ) );
+        $class   = trim( 'wp-flyout-info-grid columns-' . $columns . ( empty( $args['divided'] ) ? '' : ' is-divided' ) . ' ' . (string) ( $args['class'] ?? '' ) );
         $items   = '';
 
         foreach ( $rows as $row ) {

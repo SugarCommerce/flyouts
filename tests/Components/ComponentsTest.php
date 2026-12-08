@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Flyouts\Tests\Components;
 
 use SugarCommerce\Flyouts\Components;
+use SugarCommerce\Flyouts\Components\InfoGrid;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -182,6 +183,72 @@ final class ComponentsTest extends TestCase {
 		$this->assertNull( Components::get_asset( 'info_grid' ) );
 		$this->assertNull( Components::get_asset( 'not_a_component' ) );
 	}
+
+	/**
+	 * A row of an info grid can say what its value is short for.
+	 *
+	 * "2 weeks ago" is the date it stands for on hover. On the value and
+	 * escaped, since it is as much out of somebody's database as the value.
+	 */
+	public function test_an_info_grid_row_carries_its_title(): void {
+		$html = Components::create(
+			'info_grid',
+			[
+				'items' => [
+					[ 'label' => 'Issued', 'value' => '2 weeks ago', 'title' => '1 November 2026 "9:00"' ],
+					[ 'label' => 'Expires', 'value' => 'Never' ],
+				],
+			]
+		)->render();
+
+		$this->assertStringContainsString( 'class="wp-flyout-info-value" title="1 November 2026 &quot;9:00&quot;"', $html );
+		$this->assertSame( 1, substr_count( $html, ' title="' ), 'a row with no title has no attribute' );
+	}
+
+	/**
+	 * A grid of facts can be set apart from what a card drew above it, by
+	 * the component or by the markup helper, and is not unless asked.
+	 */
+	public function test_an_info_grid_can_be_divided(): void {
+		$rows = [ [ 'label' => 'Country', 'value' => 'France' ] ];
+
+		$this->assertStringContainsString( 'class="wp-flyout-info-grid columns-2 is-divided my-facts"', InfoGrid::grid( $rows, [ 'divided' => true, 'class' => 'my-facts' ] ) );
+		$this->assertStringContainsString( 'class="wp-flyout-info-grid columns-2"', InfoGrid::grid( $rows ) );
+		$this->assertStringContainsString( 'class="wp-flyout-info-grid columns-2 is-divided"', Components::create( 'info_grid', [ 'items' => $rows, 'divided' => true ] )->render() );
+		$this->assertStringContainsString( 'class="wp-flyout-info-grid columns-2"', Components::create( 'info_grid', [ 'items' => $rows ] )->render() );
+
+		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/wp-flyout.css' );
+
+		$this->assertMatchesRegularExpression( '/\.wp-flyout-section \.wp-flyout-info-grid\.is-divided\s*\{[^}]*padding-top:\s*16px;[^}]*border-top:\s*1px solid/', $css );
+		$this->assertMatchesRegularExpression( '/\.wp-flyout-info-item\s*\{[^}]*min-width:\s*0;/', $css, 'A long fact wraps in its column.' );
+	}
+
+	/**
+	 * A records table's column that is the record itself says so, on its
+	 * heading and its cells, and its link is drawn strong; any other
+	 * column keeps only its own class.
+	 */
+	public function test_a_records_column_can_draw_its_link_strong(): void {
+		$html = Components::create(
+			'data_table',
+			[
+				'class'   => 'wp-flyout-records',
+				'columns' => [
+					'name'  => [ 'label' => 'Product', 'class' => 'wp-flyout-col-text', 'link' => 'strong' ],
+					'buyer' => [ 'label' => 'Buyer', 'class' => 'wp-flyout-col-text', 'link' => 'loud' ],
+					'total' => 'Total',
+				],
+				'data'    => [ [ 'name' => 'Pack', 'buyer' => 'Ann', 'total' => '£7' ] ],
+			]
+		)->render();
+
+		$this->assertSame( 2, substr_count( $html, 'class="wp-flyout-col-text wp-flyout-col-strong"' ), 'the heading and the cell' );
+		$this->assertSame( 2, substr_count( $html, 'class="wp-flyout-col-text"' ), 'an unknown link style is ignored' );
+
+		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/wp-flyout.css' );
+
+		$this->assertMatchesRegularExpression( '/\.wp-flyout-records \.wp-flyout-col-strong a\s*\{[^}]*font-weight:\s*600;[^}]*color:\s*var\(--wp-flyout-primary\);/', $css );
+	}
 }
 
 /**
@@ -204,26 +271,5 @@ final class DemoComponent implements \SugarCommerce\Flyouts\Renderable {
 	 */
 	public function render(): string {
 		return '';
-	}
-
-	/**
-	 * A row of an info grid can say what its value is short for.
-	 *
-	 * "2 weeks ago" is the date it stands for on hover. On the value and
-	 * escaped, since it is as much out of somebody's database as the value.
-	 */
-	public function test_an_info_grid_row_carries_its_title(): void {
-		$html = Components::create(
-			'info_grid',
-			[
-				'items' => [
-					[ 'label' => 'Issued', 'value' => '2 weeks ago', 'title' => '1 November 2026 "9:00"' ],
-					[ 'label' => 'Expires', 'value' => 'Never' ],
-				],
-			]
-		)->render();
-
-		$this->assertStringContainsString( 'class="wp-flyout-info-value" title="1 November 2026 &quot;9:00&quot;"', $html );
-		$this->assertSame( 1, substr_count( $html, ' title="' ), 'a row with no title has no attribute' );
 	}
 }

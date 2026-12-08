@@ -372,6 +372,19 @@ with an ellipsis, `wp-flyout-col-left` starts at the left,
 on a phone. A column with none of them is a figure, set right. A paragraph
 with the class `wp-flyout-more` under the table is the link to the rest.
 
+A link in a words column reads as a name -- the customer beside the order
+the row is about. Where that column is the record itself, its rows' links
+the way to it (an order's products, each opening its product), the column
+says so with `'link' => 'strong'`: semi-bold, in the link colour.
+
+```php
+'name' => [
+	'label' => __( 'Product', 'my-plugin' ),
+	'class' => 'wp-flyout-col-text',
+	'link'  => 'strong',
+],
+```
+
 A cell's callback can draw two shapes the stylesheet lays out. A thing with
 a picture is `wp-flyout-with-thumb`: the picture (`wp-flyout-thumb`, or
 `wp-flyout-thumb wp-flyout-thumb--none` round an icon for a thing with none)
@@ -700,7 +713,17 @@ echo InfoGrid::grid( [
 
 Values are markup and the caller escapes them; labels and titles are escaped
 here; a row with no label or no value is left out. Every `info_grid` item
-takes a `title` too, shown on hover over its value.
+takes a `title` too, shown on hover over its value. A long value wraps within
+its column, and a link among the values is in their weight, underlined when
+pointed at.
+
+`'divided' => true` -- to `InfoGrid::grid()` or an `info_grid` -- sets the
+facts apart from what the card drew above them, a person or a payment, by a
+rule across the card:
+
+```php
+echo $person_html . InfoGrid::grid( $rows, [ 'divided' => true ] );
+```
 
 ## Who may edit what
 

@@ -160,6 +160,35 @@ class DataTable implements Renderable {
     }
 
     /**
+     * A column's classes: its own `class`, and `wp-flyout-col-strong` for
+     * a column whose links are the way to the record (`link => 'strong'`).
+     *
+     * In a table of records a words column (`wp-flyout-col-text`) is a
+     * name beside the record, and its link reads as a name. Where that
+     * column is the record itself -- an order's products, each opening its
+     * product -- `link => 'strong'` draws its link as the link it is:
+     * semi-bold, in the link colour.
+     *
+     * @param mixed $column Column config: a label, or an array.
+     *
+     * @return string Class names, or ''.
+     * @since 1.0.0
+     */
+    private static function column_class( $column ): string {
+        if ( ! is_array( $column ) ) {
+            return '';
+        }
+
+        $classes = [ trim( (string) ( $column['class'] ?? '' ) ) ];
+
+        if ( 'strong' === ( $column['link'] ?? '' ) ) {
+            $classes[] = 'wp-flyout-col-strong';
+        }
+
+        return implode( ' ', array_filter( $classes ) );
+    }
+
+    /**
      * Render header cell
      *
      * @param string $key    Column key
@@ -169,7 +198,7 @@ class DataTable implements Renderable {
      */
     private function render_header_cell( string $key, $column ): void {
         $label = is_array( $column ) ? ( $column['label'] ?? $key ) : $column;
-        $class = is_array( $column ) ? ( $column['class'] ?? '' ) : '';
+        $class = self::column_class( $column );
         $width = is_array( $column ) ? ( $column['width'] ?? '' ) : '';
 
         $attrs = [];
@@ -197,7 +226,7 @@ class DataTable implements Renderable {
      */
     private function render_body_cell( string $key, $column, array $row ): void {
         $value    = $row[ $key ] ?? '';
-        $class    = is_array( $column ) ? ( $column['class'] ?? '' ) : '';
+        $class    = self::column_class( $column );
         $callback = is_array( $column ) ? ( $column['callback'] ?? null ) : null;
 
         // A callback returns markup of its own; anything else goes through

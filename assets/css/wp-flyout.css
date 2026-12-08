@@ -1366,6 +1366,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+	min-width: 0;
 }
 
 .wp-flyout-info-label {
@@ -1379,6 +1380,22 @@
 .wp-flyout-info-value {
     font-size: 14px;
     color: var(--wp-flyout-text);
+
+	/* A fact as long as an id wraps within its column rather than
+	   widening the panel. */
+	overflow-wrap: anywhere;
+}
+
+/* A link among the facts is a way somewhere, as a record's is: in the
+   weight of the values beside it, underlined when pointed at (at no more
+   weight than the link itself, so a rule of the card's own still wins). */
+.wp-flyout-info-value a {
+	font-weight: inherit;
+	text-decoration: none;
+}
+
+.wp-flyout-info-value a:where(:hover) {
+	text-decoration: underline;
 }
 
 /* ========================================
@@ -1694,7 +1711,7 @@
    only known once the record is loaded -- is spaced by the card's grid,
    as every field is, not by a margin of its own as well. */
 .wp-flyout-section-fields .wp-flyout-section-title {
-    margin: 0;
+	margin: 0;
 }
 
 .wp-flyout-section-description {
@@ -2989,6 +3006,14 @@
     margin: 0;
 }
 
+/* Facts set apart from what the card drew above them -- a person, a
+   payment -- by a rule across the card (`divided => true`). */
+.wp-flyout-section .wp-flyout-info-grid.is-divided {
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid var(--wp-flyout-card-border);
+}
+
 /* The lines of an order: a ruled list, with a quiet heading row. */
 .wp-flyout-section .wp-flyout-data-table {
     border: 0;
@@ -3334,10 +3359,10 @@
 }
 
 .wp-flyout-thumb-label {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow-wrap: anywhere;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 /*
@@ -3528,16 +3553,16 @@
     color: var(--wp-flyout-text-muted);
 }
 
-/* Each line on one line, cut short with an ellipsis (`wp-flyout-stack--truncate`):
-   for a row in a list of many, where a long name broke anywhere and made
-   its row as tall as the name was long. The whole of it goes in a title
-   attribute. */
+/* Each line on one line, cut short with an ellipsis
+   (`wp-flyout-stack--truncate`): for a row in a list of many, where a long
+   name broke anywhere and made its row as tall as the name was long. The
+   whole of it goes in a title attribute. */
 .wp-flyout-stack--truncate .wp-flyout-stack-title,
 .wp-flyout-stack--truncate .wp-flyout-stack-meta {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow-wrap: normal;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow-wrap: normal;
 }
 
 .wp-flyout-stack.is-muted .wp-flyout-stack-title {
@@ -4214,6 +4239,14 @@
 .wp-flyout-section .wp-flyout-records .wp-flyout-col-text a {
     font-weight: 400;
     color: inherit;
+}
+
+/* A column that is the record itself (`link => 'strong'`), each row's
+   link the way to it: semi-bold, in the link colour, even in a words
+   column. */
+.wp-flyout-section .wp-flyout-records .wp-flyout-col-strong a {
+	font-weight: 600;
+	color: var(--wp-flyout-primary);
 }
 
 .wp-flyout-section .wp-flyout-records .wp-flyout-col-text a:hover,

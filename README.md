@@ -1057,8 +1057,18 @@ npm ci
 npm run build      # assets/build, committed
 npm run start      # rebuild on change
 npm run test:js    # Vitest, in jsdom (composer test:js runs it too)
+npm run test:browser
 npm run lint:js
 ```
+
+`test:browser` is Playwright in the machine's Chrome (`PW_CHANNEL` for
+another), on a page built from the admin stylesheets of the WordPress this
+package sits in (or `WP_CORE_DIR`), with triggers and panels drawn by the
+package (`tests/browser/panel.php`) and the built script: a trigger opens
+its record in a named dialog with focus inside, Tab and Shift+Tab stay in
+it, Escape and the close button close it and hand focus back, a changed
+form asks before it is thrown away, and another trigger opens its own
+record. CI does not run it; run it after touching a panel's script.
 
 The build's files are what ship. CI builds again and fails when the result
 differs from what was committed.

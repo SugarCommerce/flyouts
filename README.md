@@ -764,6 +764,52 @@ two ends. With fewer than two points there is no line: the chart prints
 `empty` in the quiet grey, or nothing when there is none. The values are
 any unit -- only their shape is drawn -- and the highest touches the top.
 
+## Parts that follow a field
+
+`show_parts` makes fields, cards and tabs follow one field's value -- a
+product's Type showing the files for a download and the included products
+for a bundle. Name the field, the parts (each a list of `fields` by key,
+anywhere in the panel, a repeater's rows included; `sections`; `tabs`), and
+the parts each value shows:
+
+```php
+Flyouts::register( 'shop_product', [
+	'title'      => __( 'Product', 'my-plugin' ),
+	'show_parts' => [
+		'field'    => 'type',
+		'parts'    => [
+			'files'    => [ 'fields' => [ 'files', 'file_labels' ] ],
+			'previews' => [ 'sections' => [ 'gallery' ] ],
+			'specs'    => [ 'tabs' => [ 'specs' ] ],
+		],
+		'values'   => [
+			'download' => [ 'files', 'previews', 'specs' ],
+			'service'  => [ 'previews' ],
+		],
+		'fallback' => 'download',
+		'mirror'   => 'hidden_parts',
+	],
+	'fields'     => [ /* ... */ ],
+] );
+```
+
+A part the value does not show is hidden by a rule, never taken out: it
+stays in the form and is posted, so switching to another value and back
+loses nothing, and a row added later is covered by the same rule. A value
+not in `values` -- nothing chosen, or a choice whose plugin has gone --
+shows what `fallback` shows. It is applied as the panel arrives, before it
+is painted, and again as the field changes (a choice, a select or a text
+box); a panel on a tab that has just been hidden moves to the first one
+left. `show_parts` may be a callback, handed the record and its id, so a
+list an add-on adds to later is read as the panel is drawn.
+
+`mirror` is the key of a hidden field -- one, or one in every row of a
+repeater -- told which parts are hidden, as `" files specs "` (a space
+either side of each), with a `change` so whatever reads it reads it again:
+a row's `summary` `when` with `not_contains` `" files "`, say. Load it with
+`Parts::held( $show_parts, $value )`, the same string; `Parts::hidden()` is
+the list.
+
 ## Who may edit what
 
 A flyout's `capability` decides who may open it, save it and press its
@@ -874,7 +920,7 @@ that file, in the footer. No jQuery: it is no dependency of any of them.
 
 | Entry | Handle, loaded by | Modules |
 |---|---|---|
-| `wp-flyout` | `{prefix}-wp-flyout`, on every screen with a panel (`Assets::enqueue()`) | `panel/panel` (open, close, overlay, tabs, focus; the build's `panel`), `panel/escape`, `manager/init`, `manager/load` (trigger, placeholder, load, the panel put in the page), `manager/header`, `manager/steps` (previous and next, J and K), `manager/menu`, `manager/actions` (menu, row and prompt actions), `manager/dirty` (unsaved changes), `manager/confirm`, `manager/save` (Save, Delete, the panel's buttons), `manager/errors` (a refused save under its field), `manager/copy`, `manager/skeleton`, `prompt/prompt` (the form an action asks for) |
+| `wp-flyout` | `{prefix}-wp-flyout`, on every screen with a panel (`Assets::enqueue()`) | `panel/panel` (open, close, overlay, tabs, focus; the build's `panel`), `panel/escape`, `panel/parts` (`show_parts`), `manager/init`, `manager/load` (trigger, placeholder, load, the panel put in the page), `manager/header`, `manager/steps` (previous and next, J and K), `manager/menu`, `manager/actions` (menu, row and prompt actions), `manager/dirty` (unsaved changes), `manager/confirm`, `manager/save` (Save, Delete, the panel's buttons), `manager/errors` (a refused save under its field), `manager/copy`, `manager/skeleton`, `prompt/prompt` (the form an action asks for) |
 | `accordion` | `{prefix}-accordion`, when a panel has one | `components/accordion` |
 | `action-buttons` | `{prefix}-action-buttons` | `components/action-buttons`, `components/reload` |
 | `activity` | `{prefix}-activity` | `components/activity` (the note box) |

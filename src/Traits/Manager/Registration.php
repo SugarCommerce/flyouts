@@ -48,6 +48,7 @@ trait Registration {
 			'confirm_discard' => true,
 			'size'        => 'medium',
 			'layout'      => '',
+			'show_parts'  => [],
 			'money'       => '',
 			'tabs'        => [],
 			'sections'    => [],

@@ -17,6 +17,7 @@ import { own } from './lib/config';
 import { init as initManager } from './manager/init';
 import { watchEscape } from './panel/escape';
 import panel from './panel/panel';
+import { bindParts } from './panel/parts';
 
 // Asked on the way down, before any widget in a panel has handled it.
 watchEscape();
@@ -27,4 +28,5 @@ domReady( () => {
 	panel.init();
 	initManager();
 	bindAlerts();
+	bindParts();
 } );

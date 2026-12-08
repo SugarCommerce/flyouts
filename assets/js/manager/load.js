@@ -9,6 +9,7 @@ import { showAlert, toastRegion } from '../lib/feedback';
 import { api } from '../lib/request';
 import { stash } from '../lib/store';
 import panel from '../panel/panel';
+import { applyParts } from '../panel/parts';
 import { confirmDiscard } from './confirm';
 import { isDirty, watch } from './dirty';
 import { dressHeader } from './header';
@@ -360,6 +361,10 @@ export function displayFlyout( html, config, options = {} ) {
 		opener: config.trigger,
 		focus: options.focus,
 	} );
+
+	// In the same task as it is shown, so the parts its value hides are
+	// never painted; after open(), which binds the tabs it may move off.
+	applyParts( flyout );
 
 	announceStep( flyout, options.announce );
 

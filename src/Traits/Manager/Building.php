@@ -88,6 +88,14 @@ trait Building {
 			$flyout->add_class( 'wp-flyout-copy-title' );
 		}
 
+		// Parts of the panel that follow a field's value (Parts). May be a
+		// callback, so a list registered after the panel is read as drawn.
+		$parts = $this->resolve( $config['show_parts'] ?? [], $data, $id );
+
+		if ( is_array( $parts ) && [] !== $parts ) {
+			$flyout->set_parts( $parts );
+		}
+
 		$this->dress_header( $flyout, $config, $data, $id );
 
 		// After everything above, so a filter has the last word on the

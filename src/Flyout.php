@@ -96,6 +96,7 @@ class Flyout {
 		'size'     => 'medium', // small, medium, large, full
 		'position' => 'right',  // right or left
 		'classes'  => [],
+		'parts'    => [],      // Parts shown by a field's value (Parts)
     ];
 
     /**
@@ -345,6 +346,20 @@ class Flyout {
     }
 
     /**
+     * Show parts of the panel by a field's value.
+     *
+     * @param array $parts A flyout's `show_parts`; see Parts.
+     *
+     * @return self Returns instance for method chaining
+     * @since 1.0.0
+     */
+    public function set_parts( array $parts ): self {
+        $this->config['parts'] = Parts::clean( $parts );
+
+        return $this;
+    }
+
+    /**
      * Check if flyout has tabs
      *
      * @return bool True if tabs are configured
@@ -395,7 +410,8 @@ class Flyout {
             aria-labelledby="<?php echo esc_attr( $this->id ); ?>-title"
             tabindex="-1"
             data-flyout-id="<?php echo esc_attr( $this->id ); ?>"
-            data-flyout-build="<?php echo esc_attr( Runtime::handle() ); ?>">
+            data-flyout-build="<?php echo esc_attr( Runtime::handle() ); ?>"<?php if ( [] !== $this->config['parts'] ) : ?>
+            data-flyout-parts="<?php echo esc_attr( (string) wp_json_encode( $this->config['parts'] ) ); ?>"<?php endif; ?>>
 
             <?php do_action( "wp_flyout_before_header_{$this->id}", $this->config ); ?>
 

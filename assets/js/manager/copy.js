@@ -5,4 +5,4 @@
  * any other.
  */
 
-export { copyText as copy } from '../../../../fields/assets/js/clipboard.js';
+export { copyText as copy } from '../../../../fields/assets/js/copy.js';

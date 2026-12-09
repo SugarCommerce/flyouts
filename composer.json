@@ -99,7 +99,7 @@
       "@test",
       "@test:js"
     ],
-    "docs:verify": "php vendor/sugarcommerce/fields/bin/verify-docs.php --calls=Flyouts::register --types=header,info_grid,activity,markup,line_items,price_summary,refund_form,chart README.md"
+    "docs:verify": "php ../fields/bin/verify-docs.php --calls=Flyouts::register --types=header,info_grid,activity,markup,line_items,price_summary,refund_form,chart README.md"
   },
   "config": {
     "optimize-autoloader": true,

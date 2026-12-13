@@ -28,6 +28,12 @@
 /eslint.config.cjs export-ignore
 /.prettierrc.js export-ignore
 
+# What a browser test run leaves behind. Not tracked, but a Composer path
+# repository mirrors the working folder through these rules (see /vendor
+# below), and a hidden file in a plugin's zip is refused by WordPress.org.
+/test-results export-ignore
+/playwright-report export-ignore
+
 # Coding standards
 /phpcs.xml export-ignore
 /phpcs.xml.dist export-ignore

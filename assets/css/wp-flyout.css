@@ -3830,6 +3830,7 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
+    max-width: 100%;
     gap: 2px 16px;
 }
 
@@ -3838,14 +3839,16 @@
  * card" -- are told apart by the room between them and the icon each
  * carries, not by a mark between them. A dot or a rule between them was
  * left at the end of a line whenever they wrapped, and nothing in CSS can
- * tell which fact ends a line.
+ * tell which fact ends a line. A fact goes to a line of its own whole, and
+ * is broken only where a whole line does not hold it.
  */
 
 .wp-flyout-meta-item {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    white-space: nowrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .wp-flyout-meta-image {
@@ -3856,8 +3859,11 @@
     filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.2));
 }
 
+/* Beside the first line of a fact that takes more than one. */
 .wp-flyout-meta-item .sugarcommerce-icon {
+    align-self: flex-start;
     flex-shrink: 0;
+    margin-top: calc((1lh - 16px) / 2);
     width: 16px;
     height: 16px;
     font-size: 16px;

@@ -65,6 +65,9 @@ test( 'each part has a rule, scoped to the panels it is configured for', () => {
 		'.wp-flyout[data-flyout-parts-key="k"][data-flyout-without~="files"] .wp-flyout-field:has(> [data-field-key="files"])'
 	);
 	expect( rules ).toContain(
+		'[data-flyout-without~="files"] .field-kit__accordion[data-field-key="files"]'
+	);
+	expect( rules ).toContain(
 		'[data-flyout-without~="previews"] .wp-flyout-section--gallery'
 	);
 	expect( rules ).toContain(

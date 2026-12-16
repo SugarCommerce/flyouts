@@ -74,6 +74,9 @@ export function rulesFor( config, key ) {
 				selectors.push(
 					`${ scope }.wp-flyout-field:has(> ${ field })`
 				);
+
+				// A fold in a repeater's rows, with everything in it.
+				selectors.push( `${ scope }.field-kit__accordion${ field }` );
 			} );
 
 			( where.sections || [] ).forEach( ( name ) =>

@@ -18,7 +18,8 @@ namespace SugarCommerce\Flyouts;
  * products for a bundle.
  *
  * A flyout's `show_parts` names the field, the parts -- each a list of
- * `fields` (by key, anywhere in the panel, a repeater's rows included),
+ * `fields` (by key, anywhere in the panel, a repeater's rows included; a
+ * fold among them by its marker's key, with everything in it),
  * `sections` (cards) and `tabs` -- and which parts each value shows:
  *
  *     'show_parts' => [

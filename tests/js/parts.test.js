@@ -125,6 +125,20 @@ test( 'changing the field shows the parts again; nothing ticked is the fallback'
 	).toBe( ' ' );
 } );
 
+test( 'a row added later starts told what the rest are', () => {
+	const flyout = draw( 'service' );
+	const template = document.createElement( 'template' );
+
+	template.innerHTML =
+		'<li><div class="field-kit__field" data-field-key="hidden_parts"><input type="hidden" value=" "></div></li>';
+	flyout.appendChild( template );
+	applyParts( flyout );
+
+	const row = template.content.cloneNode( true );
+
+	expect( row.querySelector( 'input' ).value ).toBe( ' files specs ' );
+} );
+
 test( 'one stylesheet for the same configuration, however many panels', () => {
 	applyParts( draw( 'service' ) );
 	applyParts( draw( 'download' ) );

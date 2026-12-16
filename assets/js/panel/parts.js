@@ -169,23 +169,30 @@ export function applyParts( flyout ) {
 	// whatever reads it reads it again.
 	if ( config.mirror ) {
 		const held = without.length ? ` ${ without.join( ' ' ) } ` : ' ';
+		const mirrors = `.field-kit__field[data-field-key="${ quoted(
+			config.mirror
+		) }"] input`;
 
+		flyout.querySelectorAll( mirrors ).forEach( ( input ) => {
+			if ( input.value === held ) {
+				return;
+			}
+
+			input.value = held;
+			input.dispatchEvent(
+				new window.Event( 'change', { bubbles: true } )
+			);
+		} );
+
+		// And the row a new one is copied from, so a row added after the
+		// value was changed starts as the rest are.
 		flyout
-			.querySelectorAll(
-				`.field-kit__field[data-field-key="${ quoted(
-					config.mirror
-				) }"] input`
-			)
-			.forEach( ( input ) => {
-				if ( input.value === held ) {
-					return;
-				}
-
-				input.value = held;
-				input.dispatchEvent(
-					new window.Event( 'change', { bubbles: true } )
-				);
-			} );
+			.querySelectorAll( 'template' )
+			.forEach( ( template ) =>
+				template.content
+					.querySelectorAll( mirrors )
+					.forEach( ( input ) => input.setAttribute( 'value', held ) )
+			);
 	}
 
 	// Off a tab that has just gone: to the first one left. Read from the

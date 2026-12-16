@@ -327,7 +327,9 @@ Flyouts::register( 'shop_edit_product', [
 `field` is the field's key and takes the error's message. For more than one,
 `fields` is a map of key to message:
 `[ 'fields' => [ 'price' => '…', 'sku' => '…' ] ]`. The same goes for an
-error returned by `validate`. An error that names no field — or a field the
+error returned by `validate`. A field in a repeater's row is named as its
+control is, `prices[0][amount]`: the message goes under it, with the row, and
+the tab or the fold of the row it is on, opened. An error that names no field — or a field the
 panel does not have — is one message at the top, as before.
 
 The default footer is Delete, Cancel and Save. A footer of your own

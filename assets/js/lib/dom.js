@@ -87,6 +87,14 @@ export const isUsable = ( element ) =>
 	isShown( element ) && element.matches( ':enabled' );
 
 /**
+ * A value as a selector's quoted string may hold it.
+ *
+ * @param {*} value A key, a name, an id.
+ * @return {string} Its quotes and backslashes escaped.
+ */
+export const quoted = ( value ) => String( value ).replace( /["\\]/g, '\\$&' );
+
+/**
  * Hide an element.
  *
  * @param {Element|null} element The element.

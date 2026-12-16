@@ -568,6 +568,63 @@ describe( 'saving', () => {
 		).toBe( 'Lost.' );
 	} );
 
+	test( 'an error about a field in a repeater’s row is said there, with the row and its tab open', async () => {
+		routes.refuse( '/save', {
+			code: 'too_low',
+			message: 'That is too little.',
+			data: { status: 400, field: 'prices[1][amount]' },
+		} );
+		const flyout = await open();
+		const total = flyout.querySelector( '[name="total"]' );
+		const row = ( at ) =>
+			`<li class="field-kit__repeater-row is-closed"><button type="button" class="field-kit__repeater-toggle"></button>` +
+			`<button type="button" aria-controls="more-${ at }"></button><div id="more-${ at }" hidden>` +
+			`<div class="field-kit__field" data-field-key="amount"><input name="prices[${ at }][amount]" value="1"></div></div></li>`;
+
+		total
+			.closest( 'form' )
+			.insertAdjacentHTML(
+				'beforeend',
+				`<div class="wp-flyout-field"><ul>${ row( 0 ) }${ row( 1 ) }</ul></div>`
+			);
+
+		const rows = flyout.querySelectorAll( '.field-kit__repeater-row' );
+
+		rows.forEach( ( each ) => {
+			const [ toggle, tab ] = each.querySelectorAll( 'button' );
+
+			toggle.addEventListener( 'click', () =>
+				each.classList.toggle( 'is-closed' )
+			);
+			tab.addEventListener( 'click', () => {
+				each.querySelector( 'div' ).hidden = false;
+			} );
+		} );
+
+		type( total, '3' );
+		await flush( vi );
+		flyout.querySelector( '.wp-flyout-save' ).click();
+		await flush( vi );
+
+		const amount = rows[ 1 ].querySelector( 'input' );
+
+		expect(
+			rows[ 1 ].querySelector(
+				'[data-field-key="amount"] > .wp-flyout-field-error'
+			).textContent
+		).toBe( 'That is too little.' );
+		expect(
+			flyout.querySelectorAll( '.wp-flyout-field-error' )
+		).toHaveLength( 1 );
+		expect( rows[ 1 ].classList.contains( 'is-closed' ) ).toBe( false );
+		expect( rows[ 1 ].querySelector( 'div' ).hidden ).toBe( false );
+		expect( rows[ 0 ].classList.contains( 'is-closed' ) ).toBe( true );
+		expect( document.activeElement ).toBe( amount );
+
+		type( amount, '9' );
+		expect( flyout.querySelector( '.wp-flyout-field-error' ) ).toBeNull();
+	} );
+
 	test( 'what was typed while a save was on its way is still a change', async () => {
 		let answer;
 

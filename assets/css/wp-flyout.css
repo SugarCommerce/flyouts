@@ -808,6 +808,9 @@
 .wp-flyout-field.has-error input,
 .wp-flyout-field.has-error select,
 .wp-flyout-field.has-error textarea,
+.field-kit__repeater-row .field-kit__field.has-error input,
+.field-kit__repeater-row .field-kit__field.has-error select,
+.field-kit__repeater-row .field-kit__field.has-error textarea,
 .wp-flyout-field input.error,
 .wp-flyout-field select.error,
 .wp-flyout-field textarea.error {

@@ -9,17 +9,9 @@
  * with it, and a repeater row added later is covered by the same rule.
  */
 
-import { all, on } from '../lib/dom';
+import { all, on, quoted } from '../lib/dom';
 
 const ATTR = 'data-flyout-without';
-
-/**
- * A value safe inside a CSS attribute selector's quotes.
- *
- * @param {string} value The value.
- * @return {string} Escaped.
- */
-const quoted = ( value ) => String( value ).replace( /["\\]/g, '\\$&' );
 
 /**
  * A short name for a configuration, the same for the same text.

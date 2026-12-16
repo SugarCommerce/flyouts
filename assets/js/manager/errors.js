@@ -3,7 +3,7 @@
  */
 
 import { strings } from '../lib/config';
-import { all, isUsable, make, one } from '../lib/dom';
+import { all, isUsable, make, one, quoted } from '../lib/dom';
 import { showAlert } from '../lib/feedback';
 import { scrollToTop } from '../lib/motion';
 
@@ -80,6 +80,10 @@ export function showFailure( flyout, message, data = {} ) {
  * the name its control submits under -- the key itself, the key as a
  * list, or the key as the start of something nested.
  *
+ * A key of a field inside another, written as its control is named
+ * (`prices[0][amount]`), is that field and not the repeater or the group it
+ * is in: "£5 is too little" belongs under one row's amount.
+ *
  * @param {Element} flyout The panel.
  * @param {string}  key    The field's key.
  * @return {Element|null} The field.
@@ -101,7 +105,16 @@ export function findField( flyout, key ) {
 		return null;
 	}
 
-	return control.closest( '.wp-flyout-field' ) || control.parentElement;
+	const inside = /\[([^\[\]]+)\]$/.exec( key );
+
+	return (
+		( inside &&
+			control.closest(
+				`.field-kit__field[data-field-key="${ quoted( inside[ 1 ] ) }"]`
+			) ) ||
+		control.closest( '.wp-flyout-field' ) ||
+		control.parentElement
+	);
 }
 
 /**
@@ -163,7 +176,8 @@ export function showFieldError( flyout, field, said ) {
 
 /**
  * Bring a field out from wherever it is put away: its tab, if that is not
- * showing, and any folded section it is inside.
+ * showing, and any folded section it is inside -- a repeater's closed row,
+ * and the tab or the fold of that row it is on, included.
  *
  * @param {Element} flyout The panel.
  * @param {Element} field  The field.
@@ -184,6 +198,17 @@ export function reveal( flyout, field ) {
 	) {
 		if ( 'DETAILS' === parent.nodeName ) {
 			parent.open = true;
+		}
+
+		// Opened by what opens it, so that says so too.
+		const opener = parent.matches( '.field-kit__repeater-row.is-closed' )
+			? one( '.field-kit__repeater-toggle', parent )
+			: parent.hidden &&
+				parent.id &&
+				one( `[aria-controls="${ quoted( parent.id ) }"]`, flyout );
+
+		if ( opener ) {
+			opener.click();
 		}
 	}
 }

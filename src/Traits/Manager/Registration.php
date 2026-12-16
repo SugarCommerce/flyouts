@@ -141,14 +141,19 @@ trait Registration {
 	 * read: a component renders it into its own picker, and the field set
 	 * hands it to the fields package rather than deriving a name of its own.
 	 *
+	 * The fields of a repeater's rows and of a group are searched the same
+	 * way, so theirs are registered too, named after what they are in:
+	 * `shop-product-prices-includes`.
+	 *
 	 * @param string                              $flyout_id  The flyout.
 	 * @param array<string, array<string, mixed>> $fields     Field configuration.
 	 * @param string                              $capability The flyout's capability.
+	 * @param string                              $within     The field these are in, and a hyphen; '' at the top.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 * @since 1.0.0
 	 */
-	private function register_search_sources( string $flyout_id, array $fields, string $capability ): array {
+	private function register_search_sources( string $flyout_id, array $fields, string $capability, string $within = '' ): array {
 		foreach ( $fields as $key => $field ) {
 			if ( ! is_array( $field ) ) {
 				continue;
@@ -156,13 +161,17 @@ trait Registration {
 
 			$name = $this->register_search_source(
 				$flyout_id,
-				(string) ( $field['search_key'] ?? $field['name'] ?? $key ),
+				$within . ( $field['search_key'] ?? $field['name'] ?? $key ),
 				$field,
 				$capability
 			);
 
 			if ( '' !== $name ) {
 				$fields[ $key ]['search_source'] = $name;
+			}
+
+			if ( is_array( $field['fields'] ?? null ) ) {
+				$fields[ $key ]['fields'] = $this->register_search_sources( $flyout_id, $field['fields'], $capability, $within . $key . '-' );
 			}
 		}
 

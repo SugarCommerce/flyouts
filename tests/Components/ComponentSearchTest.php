@@ -197,6 +197,50 @@ final class ComponentSearchTest extends TestCase {
 	}
 
 	/**
+	 * A field in a repeater's rows or a group searches like any other.
+	 *
+	 * Left out, its box was drawn and asked for a source nobody had
+	 * registered: whatever was typed found nothing.
+	 */
+	public function test_a_field_inside_another_is_registered_too(): void {
+		$manager = new Manager( 'shop_nested' );
+		$search  = [
+			'type'            => 'ajax',
+			'search_callback' => [ self::class, 'catalogue' ],
+		];
+
+		$manager->register_flyout(
+			'product',
+			[
+				'title'  => 'Product',
+				'fields' => [
+					'includes' => $search,
+					'prices'   => [
+						'type'   => 'repeater',
+						'fields' => [
+							'name'     => [ 'type' => 'text' ],
+							'includes' => $search,
+							'more'     => [
+								'type'   => 'group',
+								'fields' => [ 'includes' => $search ],
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$fields = $manager->get_flyout( 'product' )['fields'];
+		$rows   = $fields['prices']['fields'];
+
+		$this->assertSame( 'shop_nested-product-includes', $fields['includes']['search_source'] );
+		$this->assertSame( 'shop_nested-product-prices-includes', $rows['includes']['search_source'] );
+		$this->assertSame( 'shop_nested-product-prices-more-includes', $rows['more']['fields']['includes']['search_source'] );
+		$this->assertArrayNotHasKey( 'search_source', $rows['name'] );
+		$this->assertTrue( Sources::shared()->has( 'shop_nested-product-prices-includes' ) );
+	}
+
+	/**
 	 * A field's declared search arguments reach its callback.
 	 *
 	 * The source passes on only the keys it was registered with, and a

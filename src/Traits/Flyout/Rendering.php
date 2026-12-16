@@ -235,6 +235,9 @@ trait Rendering {
             if ( $is_active ) {
                 $classes[] = 'active';
             }
+            if ( ! empty( $tab['form'] ) ) {
+                $classes[] = 'wp-flyout-tab-content--form';
+            }
             ?>
             <div id="tab-<?php echo esc_attr( $tab['id'] ); ?>"
                 class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>"

@@ -153,7 +153,7 @@ trait Building {
 			$label    = is_array( $tab_config ) ? $tab_config['label'] : $tab_config;
 			$is_first = array_key_first( $tabs ) === $tab_id;
 
-			$flyout->add_tab( $tab_id, $label, $is_first );
+			$flyout->add_tab( $tab_id, $label, $is_first, is_array( $tab_config ) && ! empty( $tab_config['form'] ) );
 
 			$tab_fields = $fields_by_tab[ $tab_id ] ?? [];
 			$content    = $this->render_fields( $tab_fields, $data );

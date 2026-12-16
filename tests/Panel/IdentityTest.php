@@ -425,6 +425,28 @@ final class IdentityTest extends TestCase {
 	}
 
 	/**
+	 * A tab marked as the form is told apart, so the footer that waits
+	 * shows while it is open; a tab that is only a name is not.
+	 */
+	public function test_a_tab_can_be_the_form(): void {
+		$html = $this->render(
+			[
+				'title'  => 'Ada',
+				'tabs'   => [
+					'overview' => 'Overview',
+					'history'  => [ 'label' => 'History' ],
+					'details'  => [ 'label' => 'Details', 'form' => true ],
+				],
+				'fields' => [],
+			]
+		);
+
+		$this->assertMatchesRegularExpression( '/id="tab-details"\s+class="wp-flyout-tab-content wp-flyout-tab-content--form"/', $html );
+		$this->assertSame( 1, substr_count( $html, 'wp-flyout-tab-content--form' ) );
+		$this->assertMatchesRegularExpression( '/data-tab="details"[^>]*>\s*Details\s*</', $html );
+	}
+
+	/**
 	 * An action that needs something typed answers with a form, and the
 	 * route hands the form on as it is.
 	 *

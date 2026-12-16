@@ -113,6 +113,10 @@ export function loadFlyout( config, options = {} ) {
 	const load = ++loads;
 	const started = Date.now();
 
+	// The same record drawn again -- an action's `refresh_flyout` -- opens
+	// where it was being read, not back on its first tab.
+	const tab = openTab( config );
+
 	// The panel is on screen before the record is. A click answered by
 	// nothing for half a second gets clicked again.
 	const placeholder = showSkeleton( config, options );
@@ -148,7 +152,7 @@ export function loadFlyout( config, options = {} ) {
 		( response ) =>
 			settled( () => {
 				if ( response.success ) {
-					displayFlyout( response.html, config, options );
+					displayFlyout( response.html, config, { ...options, tab } );
 				} else {
 					showLoadFailure( placeholder.id, response.message );
 				}
@@ -156,6 +160,28 @@ export function loadFlyout( config, options = {} ) {
 		( error ) =>
 			settled( () => showLoadFailure( placeholder.id, error.message ) )
 	);
+}
+
+/**
+ * The tab the open panel is on, when it shows the record being loaded.
+ *
+ * @param {Object} config The trigger's.
+ * @return {string} The tab's name; empty for another record, or no tabs.
+ */
+export function openTab( config ) {
+	const open = current();
+	const shown = open ? stash( open ).config : null;
+
+	if (
+		! shown ||
+		shown.manager !== config.manager ||
+		shown.flyout !== config.flyout ||
+		String( shown.data?.id || '' ) !== String( config.data?.id || '' )
+	) {
+		return '';
+	}
+
+	return one( '.wp-flyout-tab.active', open )?.dataset.tab || '';
 }
 
 /**
@@ -335,7 +361,8 @@ export function ensureForm( flyout ) {
  *
  * @param {string} html    The panel's markup.
  * @param {Object} config  The trigger's.
- * @param {Object} options request()'s, with `announce` for a step.
+ * @param {Object} options request()'s, with `announce` for a step and
+ *                         `tab` for the tab to open on.
  */
 export function displayFlyout( html, config, options = {} ) {
 	clear();
@@ -361,6 +388,12 @@ export function displayFlyout( html, config, options = {} ) {
 		opener: config.trigger,
 		focus: options.focus,
 	} );
+
+	if ( options.tab ) {
+		all( '.wp-flyout-tab:not(.active)', flyout )
+			.filter( ( tab ) => tab.dataset.tab === options.tab )
+			.forEach( ( tab ) => tab.click() );
+	}
 
 	// In the same task as it is shown, so the parts its value hides are
 	// never painted; after open(), which binds the tabs it may move off.

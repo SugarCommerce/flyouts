@@ -3905,9 +3905,10 @@
 /*
  * For a record that is read far more often than it is changed. Save and
  * Cancel stay out of the way until the form has a change in it, a folded
- * card has been opened to make one, or a question is being asked there.
+ * card has been opened to make one, the tab that is the form is open, or a
+ * question is being asked there.
  */
-.wp-flyout-footer-when-editing:not(.is-dirty):not(.has-confirm):not(:has(.wp-flyout-section--collapsible[open])) > .wp-flyout-footer {
+.wp-flyout-footer-when-editing:not(.is-dirty):not(.has-confirm):not(:has(.wp-flyout-section--collapsible[open])):not(:has(.wp-flyout-tab-content--form.active)) > .wp-flyout-footer {
     display: none;
 }
 

@@ -807,6 +807,43 @@ describe( 'actions', () => {
 		);
 	} );
 
+	test( 'a record drawn again opens on the tab it was on, another on its first', async () => {
+		const tabs =
+			'<a class="wp-flyout-tab active" data-tab="one">One</a><a class="wp-flyout-tab" data-tab="two">Two</a>' +
+			'<div id="tab-one" class="wp-flyout-tab-content active"></div><div id="tab-two" class="wp-flyout-tab-content">' +
+			'<button type="button" class="wp-flyout-row-action" data-action="x">X</button></div>';
+
+		routes.answer( '/load', ( body ) => ( {
+			success: true,
+			html: drawn( { id: String( body.item_id ), extra: tabs } ),
+		} ) );
+		routes.answer( '/action', { success: true, refresh_flyout: true } );
+
+		const shown = () =>
+			document.querySelector( '.wp-flyout-tab-content.active' ).id;
+		const flyout = await open();
+
+		expect( shown() ).toBe( 'tab-one' );
+		flyout.querySelector( '[data-tab="two"]' ).click();
+		flyout.querySelector( '.wp-flyout-row-action' ).click();
+		await flush( vi );
+		await vi.runAllTimersAsync();
+
+		expect( routes.calls.map( ( c ) => c.route ) ).toEqual( [
+			'/load',
+			'/action',
+			'/load',
+		] );
+		expect( shown() ).toBe( 'tab-two' );
+
+		document.querySelector( '[data-id="8"]' ).click();
+		await flush( vi );
+		await vi.runAllTimersAsync();
+
+		expect( document.getElementById( 'wp-flyout-order-8' ) ).not.toBeNull();
+		expect( shown() ).toBe( 'tab-one' );
+	} );
+
 	test( 'refresh_flyout loads the panel again', async () => {
 		routes.answer( '/action', { success: true, refresh_flyout: true } );
 		const flyout = await open();

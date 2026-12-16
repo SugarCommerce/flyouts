@@ -48,8 +48,8 @@ trait Header {
 	 *
 	 * And one thing about the foot of the panel, for a record that is read
 	 * far more often than it is changed: `footer_when => 'editing'` keeps
-	 * Save and Cancel out of sight until the form has a change in it or a
-	 * folded card has been opened.
+	 * Save and Cancel out of sight until the form has a change in it, a
+	 * folded card has been opened or a tab marked `form` is open.
 	 *
 	 * @param Flyout               $flyout The panel being built.
 	 * @param array<string, mixed> $config Flyout configuration.

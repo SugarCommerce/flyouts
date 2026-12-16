@@ -164,7 +164,15 @@ again, where the question is more trouble than what it saves.
 `footer_when => 'editing'` is for a panel that is read far more often than
 it is changed: Save and Cancel stay out of sight until the form has a change
 in it or a folded section has been opened, and the panel does not open with
-the caret in its first field.
+the caret in its first field. On a panel with tabs, mark the tab that is the
+form and they show while it is open:
+
+```php
+'tabs' => [
+	'overview' => __( 'Overview', 'my-plugin' ),
+	'details'  => [ 'label' => __( 'Details', 'my-plugin' ), 'form' => true ],
+],
+```
 
 ## Tags beside the badge
 
@@ -359,7 +367,8 @@ not in its first field, so the first J is not a letter.
 
 Tabs are a row of pills, the current one filled, in the same language as
 the sidebar of the reports and settings libraries. They never wrap: tabs
-that do not fit scroll sideways.
+that do not fit scroll sideways. A panel drawn again after an action
+(`refresh_flyout`) opens on the tab it was on.
 
 A `stats` component on a card is three figures across and one to a row
 under 600 pixels, each with an optional `description` under it.

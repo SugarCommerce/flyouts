@@ -206,15 +206,18 @@ class Flyout {
      * @param string $id     Tab identifier (used for content association)
      * @param string $label  Tab label to display
      * @param bool   $active Whether this tab should be active by default
+     * @param bool   $form   Whether the tab is there to be filled in: a footer
+     *                       that waits for an edit shows while it is open
      *
      * @return self Returns instance for method chaining
      * @since 1.0.0
      *
      */
-    public function add_tab( string $id, string $label, bool $active = false ): self {
+    public function add_tab( string $id, string $label, bool $active = false, bool $form = false ): self {
         $this->tabs[ $id ] = [
 			'id'    => $id,
 			'label' => $label,
+			'form'  => $form,
         ];
 
         // Set as active if requested or if it's the first tab

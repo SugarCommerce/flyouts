@@ -439,6 +439,50 @@ describe( 'the refund form', () => {
 		}
 	);
 
+	// The box is a text box: what is typed is how the reader writes money,
+	// and the form's own button writes it their way too.
+	test.each( [
+		[ 2, 'EUR', '12,50', 1250, '€12.50' ],
+		[ 2, 'EUR', '12,5', 1250, '€12.50' ],
+		[ 2, 'USD', '1,234.50', 123450, '$1,234.50' ],
+		[ 2, 'USD', '1,234', 123400, '$1,234.00' ],
+		[ 2, 'USD', ' 12.50 ', 1250, '$12.50' ],
+		[ 0, 'JPY', '1,234', 1234, '¥1,234' ],
+	] )(
+		'%s decimals: %s typed as "%s" is %s minor units',
+		( decimals, currency, typed, minor, said ) => {
+			const element = form( decimals, currency, 1000000 );
+
+			amount( element, typed );
+
+			expect( refund( element ).amount ).toBe( minor );
+			expect( element.querySelector( '.button-text' ).textContent ).toBe(
+				`Refund ${ said }`
+			);
+		}
+	);
+
+	test.each( [
+		[ 2, 'EUR', '1.234,50' ],
+		[ 2, 'EUR', '1.234' ],
+		[ 2, 'EUR', '1 234,50' ],
+		[ 2, 'USD', '12.50.1' ],
+		[ 2, 'USD', '12x' ],
+		[ 0, 'JPY', '12,50' ],
+		[ 3, 'KWD', '1,234' ],
+	] )(
+		'%s decimals: %s typed as "%s" could be read two ways, and is not sent',
+		( decimals, currency, typed ) => {
+			const element = form( decimals, currency, 10000000 );
+
+			amount( element, typed );
+
+			expect( refund( element ) ).toEqual( {
+				error: 'Enter an amount.',
+			} );
+		}
+	);
+
 	test( 'nothing, or more than can be refunded, is refused with the form’s words', () => {
 		const element = form( 2, 'USD', 500 );
 

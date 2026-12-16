@@ -32,6 +32,38 @@ export function factor( form ) {
 }
 
 /**
+ * The amount typed into the form, in major units.
+ *
+ * The box takes text, and parseFloat() stops at the first character it does
+ * not know: "12,50" was 12 and "1,234.50" was 1. A comma is read as the
+ * decimal mark or the thousands it can only be; anything that could be read
+ * two ways is no amount at all, since this moves money.
+ *
+ * @param {Element} form The form.
+ * @return {number} The amount; 0 for nothing, or nothing certain.
+ */
+export function typed( form ) {
+	const input = one( '.refund-amount-input', form );
+	const text = input ? input.value.trim() : '';
+	const decimals = parseInt( form.dataset.decimals, 10 ) || 0;
+
+	// One thousand and something, or one and three decimals.
+	if ( 3 === decimals && /^\d{1,3},\d{3}$/.test( text ) ) {
+		return 0;
+	}
+
+	const plain = /^\d{1,3}(,\d{3})+(\.\d*)?$/.test( text )
+		? text.replace( /,/g, '' )
+		: text.replace( ',', '.' );
+	const parts = /^\d*\.?(\d*)$/.exec( plain );
+
+	// More decimals than the currency has is a thousands mark: "1.234".
+	return parts && parts[ 1 ].length <= decimals
+		? parseFloat( plain ) || 0
+		: 0;
+}
+
+/**
  * A major-unit amount, said in the page's locale.
  *
  * @param {Element} form   The form.
@@ -68,10 +100,7 @@ export function money( form, amount ) {
  * @return {{error: string}|{amount: number, currency: string, reason: string, custom_reason: string}} The refund.
  */
 export function refund( form ) {
-	const input = one( '.refund-amount-input', form );
-	const amount = Math.round(
-		( parseFloat( input ? input.value : '' ) || 0 ) * factor( form )
-	);
+	const amount = Math.round( typed( form ) * factor( form ) );
 	const refundable = parseInt( form.dataset.refundable, 10 ) || 0;
 
 	if ( amount <= 0 ) {
@@ -238,9 +267,7 @@ export function bindRefundForms() {
 		if ( words ) {
 			words.textContent = String(
 				button.getAttribute( 'data-template' ) || ''
-			).replace( '%s', () =>
-				money( refundForm, parseFloat( input.value ) || 0 )
-			);
+			).replace( '%s', () => money( refundForm, typed( refundForm ) ) );
 		}
 	} );
 

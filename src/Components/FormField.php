@@ -227,6 +227,8 @@ class FormField {
 				'label'   => __( 'Months', 'sugarcommerce' ),
 				'default' => $config['duration_in_months'] ?? 1,
 				'min'     => 1,
+				// A box left empty is one, not nothing.
+				'empty_value' => 1,
 				'depends' => [ 'duration' => 'repeating' ],
 			];
 
@@ -258,6 +260,8 @@ class FormField {
 				'label'       => __( 'Every', 'sugarcommerce' ),
 				'default'     => $config['recurring_interval_count'] ?? 1,
 				'min'         => 1,
+				// A box left empty is one, not nothing.
+				'empty_value' => 1,
 				'depends'     => 'recurring_interval',
 				'description' => __( 'How many periods between charges.', 'sugarcommerce' ),
 			];

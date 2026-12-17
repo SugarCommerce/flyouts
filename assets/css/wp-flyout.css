@@ -441,6 +441,8 @@
  * characters with half the row empty beside it.
  */
 .wp-flyout-body .field-kit__media-input {
+    --field-kit-media-radius: var(--wp-flyout-control-radius);
+
     display: block;
 }
 
@@ -4370,12 +4372,16 @@
 /*
  * The same form with no panel round it: as wide as what holds it, as tall
  * as it is, and scrolled by the page. Its tabs are a list down the side,
- * with an icon each, as the fields package's panel tabs are
- * (`field-kit__panel-tabs`): a page has the width, and a list has room for
- * as many as a plugin and its add-ons have. Everything a panel needs to
- * slide in over the page is undone here, at every width.
+ * with an icon each: a page has the width, and a list has room for as many
+ * as a plugin and its add-ons have. The list is drawn as the block editor
+ * draws its own tabs turned on their side -- a short bar beside the one
+ * showing, grey under the pointer -- as that is the page it is mostly in.
+ * Everything a panel needs to slide in over the page is undone here, at
+ * every width.
  */
 .wp-flyout.wp-flyout-inline {
+    --wp-flyout-rail: 208px;
+
     position: relative;
     inset: auto;
     z-index: auto;
@@ -4385,14 +4391,19 @@
     max-width: none;
     max-height: none;
     background: #fff;
-    border: 1px solid var(--wp-flyout-card-border);
+    border: 1px solid #ddd;
     box-shadow: none;
     transform: none;
     transition: none;
     visibility: visible;
 }
 
-/* The whole of a meta box: the box's own edges are the form's. */
+/* The whole of a meta box: the box's own edges are the form's. In the block
+   editor, which draws no edge round one, the shadow under it goes too. */
+.edit-post-meta-boxes-area .postbox:has(> .inside > .wp-flyout-holder:only-child) {
+    box-shadow: none;
+}
+
 .postbox > .inside.inside:has(> .wp-flyout-holder:only-child) {
     margin: 0;
     padding: 0;
@@ -4403,11 +4414,23 @@
 }
 
 .wp-flyout-inline > .wp-flyout-tabs {
-    flex: 0 0 200px;
+    flex: 0 0 var(--wp-flyout-rail);
+    box-sizing: border-box;
     padding: 0;
-    background: #f6f7f7;
+    background: none;
     border: 0;
-    border-inline-end: 1px solid var(--wp-flyout-card-border);
+    border-inline-end: 1px solid #ddd;
+}
+
+/* In the block editor's pane for meta boxes the line runs the height of the
+   pane, however short the form. */
+.edit-post-meta-boxes-main__liner:has(.postbox > .inside > .wp-flyout-holder:only-child) {
+    flex: 1 1 auto;
+    background: linear-gradient(#ddd, #ddd) no-repeat left 207px top / 1px 100%;
+}
+
+.rtl .edit-post-meta-boxes-main__liner:has(.postbox > .inside > .wp-flyout-holder:only-child) {
+    background-position: right 207px top;
 }
 
 /* In sight while a long tab is scrolled through. */
@@ -4416,52 +4439,54 @@
     top: 0;
     flex-direction: column;
     gap: 0;
-    padding: 0;
+    padding: 8px 0;
     overflow: visible;
 }
 
 .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    min-height: 40px;
     margin: 0;
-    padding: 12px 16px 12px 13px;
+    padding: 0 16px 0 20px;
     border: 0;
-    border-inline-start: 3px solid transparent;
-    border-bottom: 1px solid var(--wp-flyout-card-border);
     border-radius: 0;
+    font-size: 13px;
     font-weight: 400;
-    color: var(--wp-flyout-text);
+    color: #1e1e1e;
 }
 
 .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab .sugarcommerce-icon {
     flex: none;
-    width: 18px;
-    height: 18px;
-    color: var(--wp-flyout-text-muted);
+    width: 24px;
+    height: 24px;
+    color: inherit;
 }
 
 .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab:hover {
-    background: #f0f0f1;
+    background: #f0f0f0;
+    color: #1e1e1e;
 }
 
 .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active {
-    border-inline-start-color: var(--wp-admin-theme-color, #2271b1);
-    background: #fff;
-    font-weight: 600;
+    background: #f0f0f0;
+    font-weight: 500;
+    color: #1e1e1e;
 }
 
-.wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active .sugarcommerce-icon {
-    color: var(--wp-admin-theme-color, #2271b1);
-}
-
-/* Over the line beside the list, so the tab showing runs into its page. */
-.wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active {
-    margin-inline-end: -1px;
+.wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active::after {
+    content: "";
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: 0;
+    width: 2px;
+    background: var(--wp-admin-theme-color, #3858e9);
 }
 
 .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab:focus-visible {
-    outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+    outline: 2px solid var(--wp-admin-theme-color, #3858e9);
     outline-offset: -2px;
 }
 
@@ -4492,43 +4517,69 @@
 
 .wp-flyout-inline .wp-flyout-section ~ .wp-flyout-section {
     padding-top: 24px;
-    border-top: 1px solid var(--wp-flyout-card-border);
+    border-top: 1px solid #ddd;
 }
 
-/* Beside a list there is no room on a small screen: a row across the top,
-   scrolled sideways. */
-@media (max-width: 960px) {
-    .wp-flyout.wp-flyout-inline {
-        flex-direction: column;
+/* With the room, one control does not need a line to itself: two to a line,
+   or four of those that were two. */
+@media (min-width: 1200px) {
+    .wp-flyout-inline .wp-flyout-section-fields {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: 24px;
     }
 
-    .wp-flyout-inline > .wp-flyout-tabs {
-        flex: none;
-        border-inline-end: 0;
-        border-bottom: 1px solid var(--wp-flyout-card-border);
+    .wp-flyout-inline .wp-flyout-section-fields > :is(.field-type-ajax, .field-type-email, .field-type-enhanced_select, .field-type-number, .field-type-select, .field-type-text, .field-type-url) {
+        grid-column: span 2;
     }
 
-    .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab-nav {
-        flex-direction: row;
-        overflow-x: auto;
+    .wp-flyout-inline .wp-flyout-section-fields > .wp-flyout-field.wp-flyout-field:has(> .field-kit__field--half) {
+        grid-column: span 1;
     }
+}
 
-    .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab {
-        padding: 12px 14px 9px;
+/* A row opened has a page's room over and under its fields, not a panel's. */
+.wp-flyout-inline .field-kit__repeater-row--collapsible:not(.is-closed) > .field-kit__repeater-fields {
+    padding-block: 20px;
+}
+
+/* A table of rows is drawn as the cards of rows are. */
+.wp-flyout-inline .field-kit__repeater-table.field-kit__repeater-table {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    border-spacing: 0;
+    box-shadow: none;
+}
+
+/* On a phone each row of it is a card, with no frame round them all. */
+@media screen and (max-width: 782px) {
+    .wp-flyout-inline .field-kit__repeater-table.field-kit__repeater-table {
         border: 0;
-        border-bottom: 3px solid transparent;
-        white-space: nowrap;
     }
 
-    .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active {
-        margin: 0;
-        border-bottom-color: var(--wp-admin-theme-color, #2271b1);
+    .wp-flyout-inline .field-kit__repeater-table.field-kit__repeater-table tr.field-kit__repeater-row {
+        border: 1px solid #ddd;
+        border-radius: 6px;
     }
+}
 
-    .wp-flyout-inline > .wp-flyout-body {
-        flex: none;
-        padding: 16px;
-    }
+.wp-flyout-inline .field-kit__repeater-table thead :is(th, td) {
+    padding-block: 10px;
+    border-bottom-color: #ddd;
+    font-size: 13px;
+}
+
+.wp-flyout-inline .field-kit__repeater-table tbody tr.field-kit__repeater-row {
+    background: none;
+}
+
+.wp-flyout-inline .field-kit__repeater-table tbody tr.field-kit__repeater-row ~ tr.field-kit__repeater-row > td {
+    padding-top: 0;
+}
+
+/* How much of a box's length is used, said when it matters: every box on a
+   page full of them underlined in part reads as something loading. */
+.wp-flyout-inline :is(input, textarea).field-kit__counted.field-kit__counted:not(:focus, [data-count-state="near"], [data-count-state="soft"], [data-count-state="full"], [data-count-state="over"]) {
+    background-size: 0 2px;
 }
 
 /* A row's own tabs (the fields package's switch) are there because a panel
@@ -4545,33 +4596,77 @@
         gap: 48px;
     }
 
-    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-bodies > .field-kit__panel-body.field-kit__panel-body {
-        display: block;
+    /* Over `[hidden]`, which the switch's script puts on all but one. */
+    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-bodies > .field-kit__panel-body {
+        display: flex !important;
+        align-content: flex-start;
+        position: relative;
         margin: 0;
     }
 
-    .wp-flyout-inline .field-kit__panel-bodies > .field-kit__panel-body + .field-kit__panel-body {
-        position: relative;
-    }
-
-    .wp-flyout-inline .field-kit__panel-bodies > .field-kit__panel-body + .field-kit__panel-body::before {
+    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-bodies > .field-kit__panel-body + .field-kit__panel-body::before {
         content: "";
         position: absolute;
         inset-block: 0;
         inset-inline-start: -24px;
-        border-inline-start: 1px solid var(--wp-flyout-card-border);
+        border-inline-start: 1px solid #ddd;
     }
 
-    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch .field-kit__panel-heading.field-kit__panel-heading {
+    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-bodies > .field-kit__panel-body > .field-kit__panel-heading {
         display: flex;
     }
 }
 
-/* Forced colours draw every transparent edge: the tab showing has its own. */
-@media (forced-colors: active) {
+/* Beside a list there is no room on a small screen: a row across the top,
+   scrolled sideways. */
+@media (max-width: 960px) {
+    .wp-flyout.wp-flyout-inline {
+        flex-direction: column;
+    }
+
+    .edit-post-meta-boxes-main__liner:has(.postbox > .inside > .wp-flyout-holder:only-child) {
+        background: none;
+    }
+
+    .wp-flyout-inline > .wp-flyout-tabs {
+        flex: none;
+        border-inline-end: 0;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab-nav {
+        flex-direction: row;
+        padding: 0 8px;
+        overflow-x: auto;
+    }
+
+    .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab {
+        min-height: 48px;
+        padding: 0 12px 0 8px;
+        white-space: nowrap;
+    }
+
     .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active {
-        border-inline-start-color: Highlight;
-        border-bottom-color: Highlight;
+        background: none;
+    }
+
+    .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active::after {
+        inset: auto 0 0;
+        width: auto;
+        height: 2px;
+    }
+
+    .wp-flyout-inline > .wp-flyout-body {
+        flex: none;
+        padding: 16px;
+    }
+}
+
+/* Forced colours take the bar's: the tab showing keeps it. */
+@media (forced-colors: active) {
+    .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active::after {
+        background: Highlight;
+        forced-color-adjust: none;
     }
 }
 

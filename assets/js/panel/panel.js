@@ -362,7 +362,46 @@ const panel = {
 
 		if ( kept.tabs ) {
 			kept.tabs();
+			kept.tabKeys();
 		}
+
+		// From one to the next with the arrows, as along any row of tabs.
+		kept.tabKeys = on(
+			flyout,
+			'keydown',
+			'.wp-flyout-tab',
+			( event, tab ) => {
+				const tabs = all( '.wp-flyout-tab', flyout ).filter(
+					( other ) =>
+						! other.hidden &&
+						! other.classList.contains( 'disabled' )
+				);
+				const at = tabs.indexOf( tab );
+				const to = {
+					ArrowDown: at + 1,
+					ArrowRight: at + 1,
+					ArrowUp: at - 1,
+					ArrowLeft: at - 1,
+					Home: 0,
+					End: tabs.length - 1,
+				}[ event.key ];
+
+				if (
+					undefined === to ||
+					event.altKey ||
+					event.ctrlKey ||
+					event.metaKey
+				) {
+					return;
+				}
+
+				const next = tabs[ ( to + tabs.length ) % tabs.length ];
+
+				event.preventDefault();
+				next.click();
+				next.focus();
+			}
+		);
 
 		kept.tabs = on( flyout, 'click', '.wp-flyout-tab', ( event, tab ) => {
 			event.preventDefault();

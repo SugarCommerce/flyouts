@@ -162,7 +162,8 @@ trait Rendering {
     }
 
     /**
-     * Render tab navigation
+     * Render tab navigation: a row across a panel, a list down the side of
+     * a form in a page, which has the room for an icon beside each.
      *
      * @return void
      * @since  1.0.0
@@ -170,9 +171,10 @@ trait Rendering {
      *
      */
     private function render_tabs(): void {
+        $inline = ! empty( $this->config['inline'] );
         ?>
         <div class="wp-flyout-tabs">
-            <nav class="wp-flyout-tab-nav" role="tablist">
+            <nav class="wp-flyout-tab-nav" role="tablist" aria-orientation="<?php echo $inline ? 'vertical' : 'horizontal'; ?>">
                 <?php foreach ( $this->tabs as $tab ) : ?>
                     <?php
                     $is_active = ( $tab['id'] === $this->active_tab );
@@ -186,6 +188,9 @@ trait Rendering {
                         role="tab"
                         data-tab="<?php echo esc_attr( $tab['id'] ); ?>"
                         aria-selected="<?php echo $is_active ? 'true' : 'false'; ?>">
+                        <?php if ( $inline && '' !== $tab['icon'] ) : ?>
+                            <?php echo Icon::render( $tab['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The icon sets' own SVG. ?>
+                        <?php endif; ?>
                         <?php echo esc_html( $tab['label'] ); ?>
                     </a>
                 <?php endforeach; ?>

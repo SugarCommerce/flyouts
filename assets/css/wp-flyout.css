@@ -4368,34 +4368,211 @@
 /* A form in a page --------------------------------------------------------- */
 
 /*
- * The same tabs and cards with no panel round them: as wide as what holds
- * them, as tall as they are, and scrolled by the page. Everything a panel
- * needs to slide in over the page is undone here, at every width.
+ * The same form with no panel round it: as wide as what holds it, as tall
+ * as it is, and scrolled by the page. Its tabs are a list down the side,
+ * with an icon each, as the fields package's panel tabs are
+ * (`field-kit__panel-tabs`): a page has the width, and a list has room for
+ * as many as a plugin and its add-ons have. Everything a panel needs to
+ * slide in over the page is undone here, at every width.
  */
 .wp-flyout.wp-flyout-inline {
     position: relative;
     inset: auto;
     z-index: auto;
+    flex-direction: row;
+    align-items: stretch;
     width: auto;
+    max-width: none;
     max-height: none;
-    background: none;
+    background: #fff;
+    border: 1px solid var(--wp-flyout-card-border);
     box-shadow: none;
     transform: none;
     transition: none;
     visibility: visible;
 }
 
-.wp-flyout-inline > .wp-flyout-tabs {
-    background: none;
+/* The whole of a meta box: the box's own edges are the form's. */
+.postbox > .inside.inside:has(> .wp-flyout-holder:only-child) {
+    margin: 0;
+    padding: 0;
 }
 
+.postbox > .inside > .wp-flyout-holder:only-child > .wp-flyout-inline {
+    border: 0;
+}
+
+.wp-flyout-inline > .wp-flyout-tabs {
+    flex: 0 0 200px;
+    padding: 0;
+    background: #f6f7f7;
+    border: 0;
+    border-inline-end: 1px solid var(--wp-flyout-card-border);
+}
+
+/* In sight while a long tab is scrolled through. */
 .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab-nav {
-    padding: 0 0 8px;
+    position: sticky;
+    top: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: visible;
+}
+
+.wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 16px 12px 13px;
+    border: 0;
+    border-inline-start: 3px solid transparent;
+    border-bottom: 1px solid var(--wp-flyout-card-border);
+    border-radius: 0;
+    font-weight: 400;
+    color: var(--wp-flyout-text);
+}
+
+.wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab .sugarcommerce-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--wp-flyout-text-muted);
+}
+
+.wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab:hover {
+    background: #f0f0f1;
+}
+
+.wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active {
+    border-inline-start-color: var(--wp-admin-theme-color, #2271b1);
+    background: #fff;
+    font-weight: 600;
+}
+
+.wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active .sugarcommerce-icon {
+    color: var(--wp-admin-theme-color, #2271b1);
+}
+
+/* Over the line beside the list, so the tab showing runs into its page. */
+.wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active {
+    margin-inline-end: -1px;
+}
+
+.wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab:focus-visible {
+    outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+    outline-offset: -2px;
 }
 
 .wp-flyout-inline > .wp-flyout-body {
+    flex: 1 1 0;
+    min-width: 0;
     overflow: visible;
-    padding: 16px 0 0;
+    padding: 24px;
+    background: none;
+}
+
+/* Already in a box, beside its tabs: no cards inside it, and a line between
+   one set of fields and the next. */
+.wp-flyout-inline .wp-flyout-tab-content.active,
+.wp-flyout-inline .wp-flyout-form:not(:has(> .wp-flyout-tab-content)),
+.wp-flyout-inline .wp-flyout-section {
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.wp-flyout-inline .wp-flyout-tab-content.active:has(> .wp-flyout-section),
+.wp-flyout-inline .wp-flyout-form:not(:has(> .wp-flyout-tab-content)):has(> .wp-flyout-section) {
+    gap: 24px;
+}
+
+.wp-flyout-inline .wp-flyout-section ~ .wp-flyout-section {
+    padding-top: 24px;
+    border-top: 1px solid var(--wp-flyout-card-border);
+}
+
+/* Beside a list there is no room on a small screen: a row across the top,
+   scrolled sideways. */
+@media (max-width: 960px) {
+    .wp-flyout.wp-flyout-inline {
+        flex-direction: column;
+    }
+
+    .wp-flyout-inline > .wp-flyout-tabs {
+        flex: none;
+        border-inline-end: 0;
+        border-bottom: 1px solid var(--wp-flyout-card-border);
+    }
+
+    .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab-nav {
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab {
+        padding: 12px 14px 9px;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        white-space: nowrap;
+    }
+
+    .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active {
+        margin: 0;
+        border-bottom-color: var(--wp-admin-theme-color, #2271b1);
+    }
+
+    .wp-flyout-inline > .wp-flyout-body {
+        flex: none;
+        padding: 16px;
+    }
+}
+
+/* A row's own tabs (the fields package's switch) are there because a panel
+   is narrow. With the room, each is a column, under its name. */
+@media (min-width: 1600px) {
+    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-tablist {
+        display: none;
+    }
+
+    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-bodies {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        gap: 48px;
+    }
+
+    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-bodies > .field-kit__panel-body.field-kit__panel-body {
+        display: block;
+        margin: 0;
+    }
+
+    .wp-flyout-inline .field-kit__panel-bodies > .field-kit__panel-body + .field-kit__panel-body {
+        position: relative;
+    }
+
+    .wp-flyout-inline .field-kit__panel-bodies > .field-kit__panel-body + .field-kit__panel-body::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: -24px;
+        border-inline-start: 1px solid var(--wp-flyout-card-border);
+    }
+
+    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch .field-kit__panel-heading.field-kit__panel-heading {
+        display: flex;
+    }
+}
+
+/* Forced colours draw every transparent edge: the tab showing has its own. */
+@media (forced-colors: active) {
+    .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab.active {
+        border-inline-start-color: Highlight;
+        border-bottom-color: Highlight;
+    }
 }
 
 /* While what is in it is being stored. */

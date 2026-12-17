@@ -435,3 +435,31 @@ test( 'a page left with a change in it asks first', async () => {
 	type( holder, 'price', '9' );
 	expect( leave() ).toBe( true );
 } );
+
+test( 'the arrow keys go from one tab to the next, and round', async () => {
+	const { holder } = await place( 7 );
+	const tab = ( name ) => holder.querySelector( `[data-tab="${ name }"]` );
+	const press = ( from, key ) => {
+		from.focus();
+		from.dispatchEvent(
+			new window.KeyboardEvent( 'keydown', {
+				key,
+				bubbles: true,
+				cancelable: true,
+			} )
+		);
+	};
+
+	press( tab( 'prices' ), 'ArrowDown' );
+	expect( document.activeElement ).toBe( tab( 'media' ) );
+	expect( tab( 'media' ).classList.contains( 'active' ) ).toBe( true );
+
+	press( tab( 'media' ), 'ArrowDown' );
+	expect( document.activeElement ).toBe( tab( 'prices' ) );
+
+	press( tab( 'prices' ), 'End' );
+	expect( tab( 'media' ).classList.contains( 'active' ) ).toBe( true );
+
+	press( tab( 'media' ), 'a' );
+	expect( document.activeElement ).toBe( tab( 'media' ) );
+} );

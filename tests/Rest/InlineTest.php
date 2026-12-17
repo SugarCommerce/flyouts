@@ -155,6 +155,42 @@ final class InlineTest extends TestCase {
 	}
 
 	/**
+	 * Down its side the tabs have an icon each; across a panel the same ones
+	 * have none.
+	 */
+	public function test_its_tabs_have_icons(): void {
+		$tabs = [
+			'prices' => [
+				'label' => 'Prices',
+				'icon'  => 'heroicons-outline:chart-bar',
+			],
+		];
+
+		$this->shop(
+			'inl_icons',
+			[
+				'tabs'   => $tabs,
+				'fields' => [
+					'price' => [
+						'type'  => 'number',
+						'label' => 'Price',
+						'tab'   => 'prices',
+					],
+				],
+				'inline' => null,
+			]
+		);
+
+		$page  = $this->ask( 'load', 'inl_icons' )['html'];
+		$panel = $this->ask( 'load', 'inl_icons', [ 'inline' => false ] )['html'];
+
+		$this->assertMatchesRegularExpression( '/role="tab"[^>]*data-tab="prices"[^>]*>\s*<svg[^>]*sugarcommerce-icon[^>]*>.*<\/svg>\s*Prices\s*<\/a>/s', $page );
+		$this->assertStringContainsString( 'aria-orientation="vertical"', $page );
+		$this->assertDoesNotMatchRegularExpression( '/data-tab="prices"[^>]*>\s*<svg/', $panel );
+		$this->assertStringContainsString( 'aria-orientation="horizontal"', $panel );
+	}
+
+	/**
 	 * A flyout that says nothing about it is drawn whole.
 	 */
 	public function test_without_its_own_layout_every_field_is_drawn(): void {

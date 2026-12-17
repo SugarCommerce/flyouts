@@ -155,10 +155,10 @@ trait Building {
 		}
 
 		foreach ( $tabs as $tab_id => $tab_config ) {
-			$label    = is_array( $tab_config ) ? $tab_config['label'] : $tab_config;
-			$is_first = array_key_first( $tabs ) === $tab_id;
+			$tab_config = is_array( $tab_config ) ? $tab_config : [ 'label' => $tab_config ];
+			$is_first   = array_key_first( $tabs ) === $tab_id;
 
-			$flyout->add_tab( $tab_id, $label, $is_first, is_array( $tab_config ) && ! empty( $tab_config['form'] ) );
+			$flyout->add_tab( $tab_id, $tab_config['label'], $is_first, ! empty( $tab_config['form'] ), (string) ( $tab_config['icon'] ?? '' ) );
 
 			$tab_fields = $fields_by_tab[ $tab_id ] ?? [];
 			$content    = $this->render_fields( $tab_fields, $data );

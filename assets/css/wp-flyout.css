@@ -2106,7 +2106,7 @@
 
 /* In half of a narrow card, the room goes to what is typed: "1499.00" is
  * read whole beside "One-time". */
-@container (max-width: 180px) {
+@container (max-width: 200px) {
     .wp-flyout-body .field-kit__joined.field-kit__joined .field-kit__money > .field-kit__money-symbol.field-kit__money-symbol {
         padding-inline-start: 8px;
     }
@@ -2116,12 +2116,12 @@
     }
 
     .wp-flyout-body .field-kit__joined.field-kit__joined select {
-        padding-inline: 6px 19px;
-        background-position: right 4px top 55%;
+        padding-inline: 6px 17px;
+        background-position: right 2px top 55%;
     }
 
     [dir="rtl"] .wp-flyout-body .field-kit__joined.field-kit__joined select {
-        background-position: left 4px top 55%;
+        background-position: left 2px top 55%;
     }
 }
 

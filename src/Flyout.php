@@ -212,17 +212,20 @@ class Flyout {
      *                       that waits for an edit shows while it is open
      * @param string $icon   An icon before the label, where the tabs are down
      *                       the side of a form in a page
+     * @param bool   $cards  Whether the titled sections on it stand side by
+     *                       side, each a card, in a form in a page
      *
      * @return self Returns instance for method chaining
      * @since 1.0.0
      *
      */
-    public function add_tab( string $id, string $label, bool $active = false, bool $form = false, string $icon = '' ): self {
+    public function add_tab( string $id, string $label, bool $active = false, bool $form = false, string $icon = '', bool $cards = false ): self {
         $this->tabs[ $id ] = [
 			'id'    => $id,
 			'label' => $label,
 			'form'  => $form,
 			'icon'  => $icon,
+			'cards' => $cards,
         ];
 
         // Set as active if requested or if it's the first tab

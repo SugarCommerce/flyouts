@@ -243,6 +243,9 @@ trait Rendering {
             if ( ! empty( $tab['form'] ) ) {
                 $classes[] = 'wp-flyout-tab-content--form';
             }
+            if ( ! empty( $tab['cards'] ) ) {
+                $classes[] = 'wp-flyout-tab-content--cards';
+            }
             ?>
             <div id="tab-<?php echo esc_attr( $tab['id'] ); ?>"
                 class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>"

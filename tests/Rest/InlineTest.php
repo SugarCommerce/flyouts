@@ -191,6 +191,46 @@ final class InlineTest extends TestCase {
 	}
 
 	/**
+	 * A tab's sections stand side by side where it says so, and only there.
+	 */
+	public function test_a_tab_can_have_its_sections_as_cards(): void {
+		$this->shop(
+			'inl_cards',
+			[
+				'sections' => [
+					'size' => 'Size',
+					'look' => 'Look',
+				],
+				'tabs'     => [
+					'facts' => [
+						'label'  => 'Facts',
+						'layout' => 'cards',
+					],
+					'rest'  => [ 'label' => 'Rest' ],
+				],
+				'fields'   => [
+					'width'  => [
+						'type'    => 'number',
+						'tab'     => 'facts',
+						'section' => 'size',
+					],
+					'colour' => [
+						'type'    => 'text',
+						'tab'     => 'facts',
+						'section' => 'look',
+					],
+				],
+				'inline'   => null,
+			]
+		);
+
+		$page = $this->ask( 'load', 'inl_cards' )['html'];
+
+		$this->assertMatchesRegularExpression( '/id="tab-facts"\s+class="[^"]* wp-flyout-tab-content--cards"/', $page );
+		$this->assertDoesNotMatchRegularExpression( '/id="tab-rest"\s+class="[^"]*--cards/', $page );
+	}
+
+	/**
 	 * A flyout that says nothing about it is drawn whole.
 	 */
 	public function test_without_its_own_layout_every_field_is_drawn(): void {

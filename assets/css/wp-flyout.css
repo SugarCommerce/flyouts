@@ -4075,6 +4075,29 @@
     outline: 0;
 }
 
+/* A file to choose, drawn by the fields package: its buttons clear of the
+   box, and cornered as it is. */
+.wp-flyout-prompt .field-kit__media-actions,
+.wp-flyout-prompt .field-kit__media-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 0;
+}
+
+.wp-flyout-prompt .field-kit__media .button {
+    min-height: 36px;
+    border-color: var(--wp-flyout-control-border);
+    border-radius: var(--wp-flyout-control-radius);
+    background: #fff;
+    color: var(--wp-flyout-text);
+}
+
+.wp-flyout-prompt .field-kit__media .button:is(:hover, :focus) {
+    border-color: #a3a7ad;
+    background: #fafafa;
+}
+
 .wp-flyout-prompt .wp-flyout-prompt-control[aria-invalid="true"] {
     border-color: var(--wp-flyout-error);
 }

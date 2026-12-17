@@ -386,7 +386,7 @@ It takes the width it is given. Its tabs are a list down the side, each with
 the `icon` it names (`'prices' => [ 'label' => __( 'Prices', 'my-plugin' ),
 'icon' => 'heroicons-outline:tag' ]`), so there is room for as many as a plugin
 and its add-ons have; on a small screen they are a row across the top. On a
-wide one, the short fields of a repeater row share a line. A tab with
+wide one, four of a repeater row's half-width fields share a line. A tab with
 `'layout' => 'cards'` has its titled sections side by side, each a card, up to
 four on a line and fewer where there is no room; one with no title is a line of
 its own.

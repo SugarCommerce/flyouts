@@ -1935,8 +1935,12 @@
 .wp-flyout-body input[type="date"],
 .wp-flyout-body input[type="time"],
 .wp-flyout-body input[type="datetime-local"] {
+    /* What the browser draws in one is taller than a line of text, and
+       WordPress puts a pixel either side of it. */
+    height: 38px;
     width: 100%;
     max-width: none;
+    margin-inline: 0;
 }
 
 .wp-flyout-body input::placeholder,
@@ -4677,6 +4681,13 @@
 /* A row opened has a page's room over and under its fields, not a panel's. */
 .wp-flyout-inline .field-kit__repeater-row--collapsible:not(.is-closed) > .field-kit__repeater-fields {
     padding-block: 20px;
+}
+
+/* On a wide screen its halves are quarters. */
+@media (min-width: 1600px) {
+    .wp-flyout-inline .field-kit__repeater-row--collapsible > .field-kit__repeater-fields > .field-kit__field.field-kit__field--half {
+        flex-basis: calc(25% - 0.5625rem);
+    }
 }
 
 /* A table of rows is drawn as the cards of rows are. */

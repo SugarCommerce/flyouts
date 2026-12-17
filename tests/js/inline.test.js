@@ -463,3 +463,60 @@ test( 'the arrow keys go from one tab to the next, and round', async () => {
 	press( tab( 'media' ), 'a' );
 	expect( document.activeElement ).toBe( tab( 'media' ) );
 } );
+
+/**
+ * Scroll a pane down a form taller than it, which jsdom cannot.
+ *
+ * @param {Element}  pane What scrolls.
+ * @param {Function} form Gives the form in it.
+ * @param {number}   to   How far.
+ */
+const scroll = ( pane, form, to ) => {
+	pane.style.overflowY = 'auto';
+	Object.defineProperties( pane, {
+		scrollHeight: { configurable: true, value: 900 },
+		clientHeight: { configurable: true, value: 400 },
+	} );
+	pane.getBoundingClientRect = () => ( { top: 50 } );
+	pane.scrollTop = to;
+	form().getBoundingClientRect = () => ( { top: 50 - pane.scrollTop } );
+};
+
+test( 'another tab is shown from its top', async () => {
+	const { holder, form } = await place( 7 );
+	const pane = holder.parentElement;
+
+	scroll( pane, form.element, 300 );
+	holder.querySelector( '[data-tab="media"]' ).click();
+
+	expect( pane.scrollTop ).toBe( 0 );
+} );
+
+test( 'a save leaves the page scrolled where it was', async () => {
+	const { holder, form } = await place( 7 );
+	const pane = holder.parentElement;
+	const heights = [];
+
+	holder.querySelector( '[data-tab="media"]' ).click();
+	Object.defineProperty( holder, 'offsetHeight', { value: 900 } );
+	scroll( pane, form.element, 120 );
+
+	// As tall as it was for as long as there is nothing in it.
+	const replace = holder.replaceChildren;
+
+	holder.replaceChildren = ( ...nodes ) => {
+		heights.push( holder.style.minHeight );
+		replace.apply( holder, nodes );
+	};
+
+	await form.save();
+
+	expect( heights ).toEqual( [ '900px' ] );
+	expect( holder.style.minHeight ).toBe( '' );
+	expect( pane.scrollTop ).toBe( 120 );
+	expect(
+		holder
+			.querySelector( '[data-tab="media"]' )
+			.classList.contains( 'active' )
+	).toBe( true );
+} );

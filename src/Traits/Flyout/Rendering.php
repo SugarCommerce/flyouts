@@ -174,7 +174,7 @@ trait Rendering {
         $inline = ! empty( $this->config['inline'] );
         ?>
         <div class="wp-flyout-tabs">
-            <nav class="wp-flyout-tab-nav" role="tablist" aria-orientation="<?php echo $inline ? 'vertical' : 'horizontal'; ?>">
+            <nav class="wp-flyout-tab-nav" role="tablist" aria-orientation="<?php echo $inline ? 'vertical' : 'horizontal'; ?>" style="--wp-flyout-tabs:<?php echo count( $this->tabs ); ?>">
                 <?php foreach ( $this->tabs as $tab ) : ?>
                     <?php
                     $is_active = ( $tab['id'] === $this->active_tab );

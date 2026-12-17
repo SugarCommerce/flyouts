@@ -4,5 +4,5 @@
 		'wp-dom-ready',
 		'wp-hooks'
 	),
-	'version' => 'ba222d7d8d00806b5821'
+	'version' => '909dcc604b5c2b9f5c15'
 );

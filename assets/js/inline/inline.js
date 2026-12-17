@@ -17,7 +17,7 @@
  */
 
 import { strings } from '../lib/config';
-import { all, insert, make, one } from '../lib/dom';
+import { all, insert, make, on, one } from '../lib/dom';
 import { emit } from '../lib/events';
 import { showAlert } from '../lib/feedback';
 import { collect, missing } from '../lib/form';
@@ -34,6 +34,7 @@ import {
 import { bindForm } from '../manager/save';
 import panel from '../panel/panel';
 import { applyParts } from '../panel/parts';
+import { keepingHeight, toStart } from './place';
 import { remember, restore } from './remember';
 
 // As long as a panel that appears in place waits before it is ready.
@@ -80,23 +81,31 @@ export function mount( holder ) {
 			teardown( old );
 		}
 
-		holder.replaceChildren();
-		insert( holder, html );
+		let flyout;
 
-		const flyout = element();
+		keepingHeight( holder, () => {
+			holder.replaceChildren();
+			insert( holder, html );
 
-		if ( ! flyout ) {
-			throw new Error( strings().loadFailed );
-		}
+			flyout = element();
 
-		stash( flyout ).config = config;
-		ensureForm( flyout );
-		bindForm( flyout, config );
-		panel.initTabs( flyout );
-		applyParts( flyout );
-		startFields( flyout );
-		restore( flyout, was );
-		watch( flyout );
+			if ( ! flyout ) {
+				throw new Error( strings().loadFailed );
+			}
+
+			stash( flyout ).config = config;
+			ensureForm( flyout );
+			bindForm( flyout, config );
+			panel.initTabs( flyout );
+			applyParts( flyout );
+			startFields( flyout );
+			restore( flyout, was );
+			watch( flyout );
+		} );
+
+		// From here on it is somebody choosing a tab, not the form put back
+		// on the one it was on.
+		on( flyout, 'click', '.wp-flyout-tab', () => toStart( flyout ) );
 
 		// A field that sets itself up a moment after it is drawn has not
 		// been changed by anybody: see watch().

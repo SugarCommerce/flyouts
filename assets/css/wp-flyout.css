@@ -4381,6 +4381,7 @@
  */
 .wp-flyout.wp-flyout-inline {
     --wp-flyout-rail: 208px;
+    --wp-flyout-tabs: 0; /* How many: the markup says. */
 
     position: relative;
     inset: auto;
@@ -4404,7 +4405,9 @@
     box-shadow: none;
 }
 
-.postbox > .inside.inside:has(> .wp-flyout-holder:only-child) {
+/* (WordPress's own margin on it is set by the id.) */
+.postbox > .inside.inside:has(> .wp-flyout-holder:only-child),
+#poststuff .postbox > .inside:has(> .wp-flyout-holder:only-child) {
     margin: 0;
     padding: 0;
 }
@@ -4427,16 +4430,22 @@
 .edit-post-meta-boxes-main__liner:has(.postbox > .inside > .wp-flyout-holder:only-child) {
     flex: 1 1 auto;
     background: linear-gradient(#ddd, #ddd) no-repeat left 207px top / 1px 100%;
+
+    /* Room for the scrollbar whether or not there is one: without it every
+       field moved sideways between a short tab and a long one. */
+    scrollbar-gutter: stable;
 }
 
 .rtl .edit-post-meta-boxes-main__liner:has(.postbox > .inside > .wp-flyout-holder:only-child) {
     background-position: right 207px top;
 }
 
-/* In sight while a long tab is scrolled through. */
+/* In sight while a long tab is scrolled through: the whole list, or as far
+   as its last tab in a pane not tall enough for it (100% is the height of
+   what scrolls). */
 .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab-nav {
     position: sticky;
-    top: 0;
+    top: min(0px, calc(100% - var(--wp-flyout-tabs) * 40px - 16px));
     flex-direction: column;
     gap: 0;
     padding: 8px 0;
@@ -4629,12 +4638,17 @@
     }
 
     .wp-flyout-inline > .wp-flyout-tabs {
+        position: sticky;
+        top: 0;
+        z-index: 2;
         flex: none;
+        background: #fff;
         border-inline-end: 0;
         border-bottom: 1px solid #ddd;
     }
 
     .wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab-nav {
+        position: static;
         flex-direction: row;
         padding: 0 8px;
         overflow-x: auto;

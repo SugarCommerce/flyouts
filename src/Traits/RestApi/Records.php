@@ -61,14 +61,7 @@ trait Records {
 			);
 		}
 
-		// Build the flyout HTML via the Manager. Inside the same guard as
-		// the other callbacks, because it runs some: a title, a badge or a
-		// menu may each be a function of the record, and one that throws
-		// should be a message in the panel like any other.
-		$html = self::run(
-			static fn(): string => $manager->build_flyout( $config, $data, $item_id )->render(),
-			'render'
-		);
+		$html = self::draw( $manager, $config, $data, $item_id, self::is_inline( $request ) );
 
 		if ( is_wp_error( $html ) ) {
 			return $html;
@@ -78,6 +71,136 @@ trait Records {
 			'success' => true,
 			'html'    => $html,
 		] );
+	}
+
+	/**
+	 * Whether a request is about a form drawn in a page.
+	 *
+	 * @param WP_REST_Request $request Full request object.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	private static function is_inline( WP_REST_Request $request ): bool {
+		return true === $request->get_param( 'inline' );
+	}
+
+	/**
+	 * Draw a flyout for a record, in a panel or for a page.
+	 *
+	 * Inside the same guard as the other callbacks, because it runs some: a
+	 * title, a badge or a menu may each be a function of the record, and one
+	 * that throws should be a message in the panel like any other.
+	 *
+	 * @param Manager              $manager The manager.
+	 * @param array<string, mixed> $config  The flyout.
+	 * @param mixed                $data    What `load` returned.
+	 * @param mixed                $item_id The record's id.
+	 * @param bool                 $inline  For a page.
+	 *
+	 * @return string|WP_Error
+	 * @since 1.0.0
+	 */
+	private static function draw( Manager $manager, array $config, $data, $item_id, bool $inline ) {
+		return self::run(
+			static fn(): string => $manager->build_flyout( $inline ? $manager->inline_config( $config ) : $config, $data, $item_id )->render(),
+			'render'
+		);
+	}
+
+	/**
+	 * What a form submitted, ready for `save`: each value coerced by its
+	 * own type -- the same coercion the same field gets on a settings page
+	 * or in a metabox -- a key the flyout does not declare dropped, and the
+	 * flyout's `validate` passed.
+	 *
+	 * @param Manager              $manager The manager.
+	 * @param array<string, mixed> $config  The flyout.
+	 * @param WP_REST_Request      $request Full request object.
+	 *
+	 * @return array<string, mixed>|WP_Error
+	 * @since 1.0.0
+	 */
+	private static function submitted( Manager $manager, array $config, WP_REST_Request $request ) {
+		$form_data = (array) $request->get_param( 'form_data' );
+		$inline    = self::is_inline( $request );
+		$shown     = $inline ? $manager->inline_config( $config ) : $config;
+		$sanitized = $manager->sanitize( $shown['fields'], $form_data );
+
+		// The fields the page has, as the record has them now.
+		if ( $inline ) {
+			$record = self::run( [ $manager, 'load_record' ], 'load', (string) $request->get_param( 'flyout' ), $request->get_param( 'item_id' ) );
+
+			if ( is_wp_error( $record ) ) {
+				return $record;
+			}
+
+			$sanitized = $manager->inline_values( $config, $shown, $sanitized, $record );
+		}
+
+		$sanitized = apply_filters( 'wp_flyout_before_save_' . $manager->get_prefix(), $sanitized, $config );
+
+		// Run validation callback if provided.
+		if ( ! empty( $config['validate'] ) && is_callable( $config['validate'] ) ) {
+			$validation = self::run( $config['validate'], 'validate', $sanitized );
+
+			if ( is_wp_error( $validation ) ) {
+				return self::with_fields( $validation );
+			}
+
+			if ( $validation === false ) {
+				return new WP_Error(
+					'flyout_validation_failed',
+					__( 'Validation failed.', 'sugarcommerce' ),
+					[ 'status' => 422 ]
+				);
+			}
+		}
+
+		return $sanitized;
+	}
+
+	/**
+	 * Handle a request to check a form without saving it.
+	 *
+	 * For a form drawn in a page: the page asks before it saves itself, so
+	 * that a price nobody can read stops the whole save rather than half of
+	 * it. The flyout's `validate` runs, and then its `check`, which is handed
+	 * the id and the values as `save` is and answers true or a WP_Error. A
+	 * `save` still makes its own checks: nothing makes a request come here
+	 * first.
+	 *
+	 * @param WP_REST_Request $request Full request object.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
+	 */
+	public static function handle_check( WP_REST_Request $request ) {
+		$manager = self::resolve_manager( $request );
+		if ( is_wp_error( $manager ) ) {
+			return $manager;
+		}
+
+		$config = self::resolve_flyout( $manager, $request );
+		if ( is_wp_error( $config ) ) {
+			return $config;
+		}
+
+		$values = self::submitted( $manager, $config, $request );
+
+		if ( is_wp_error( $values ) ) {
+			return $values;
+		}
+
+		$checked = is_callable( $config['check'] ?? null )
+			? self::run( $config['check'], 'check', $request->get_param( 'item_id' ), $values )
+			: true;
+
+		if ( is_wp_error( $checked ) ) {
+			return self::with_fields( $checked );
+		}
+
+		return new WP_REST_Response( [ 'success' => true ] );
 	}
 
 	/**
@@ -110,30 +233,10 @@ trait Records {
 		}
 
 		$item_id   = $request->get_param( 'item_id' );
-		$form_data = $request->get_param( 'form_data' );
+		$sanitized = self::submitted( $manager, $config, $request );
 
-		// Sanitized by the field set, so every value is coerced by its own
-		// type — the same coercion the same field gets on a settings page or
-		// in a metabox — and a key the flyout does not declare is dropped.
-		$sanitized = $manager->sanitize( $config['fields'], (array) $form_data );
-
-		$sanitized = apply_filters( 'wp_flyout_before_save_' . $manager->get_prefix(), $sanitized, $config );
-
-		// Run validation callback if provided.
-		if ( ! empty( $config['validate'] ) && is_callable( $config['validate'] ) ) {
-			$validation = self::run( $config['validate'], 'validate', $sanitized );
-
-			if ( is_wp_error( $validation ) ) {
-				return self::with_fields( $validation );
-			}
-
-			if ( $validation === false ) {
-				return new WP_Error(
-					'flyout_validation_failed',
-					__( 'Validation failed.', 'sugarcommerce' ),
-					[ 'status' => 422 ]
-				);
-			}
+		if ( is_wp_error( $sanitized ) ) {
+			return $sanitized;
 		}
 
 		// Resolve the ID — may come from form data or request param.
@@ -184,7 +287,39 @@ trait Records {
 		return new WP_REST_Response( [
 			'success' => true,
 			'message' => __( 'Saved successfully.', 'sugarcommerce' ),
-		] );
+		] + ( self::is_inline( $request ) ? self::drawn_again( $manager, $config, $flyout_id, $saved ) : [] ) );
+	}
+
+	/**
+	 * A form that stays on the page once it is saved, drawn again: what was
+	 * added to it has an id of its own now, and saved twice without it would
+	 * be added twice.
+	 *
+	 * A record made by a flyout that only adds is shown by the one it names
+	 * as `saved_as` from then on.
+	 *
+	 * @param Manager              $manager   The manager.
+	 * @param array<string, mixed> $config    The flyout that saved.
+	 * @param string               $flyout_id Its id.
+	 * @param mixed                $item_id   The record's id.
+	 *
+	 * @return array{id: mixed, flyout: string, html: string} No `html` when it
+	 *                                                         could not be drawn.
+	 * @since 1.0.0
+	 */
+	private static function drawn_again( Manager $manager, array $config, string $flyout_id, $item_id ): array {
+		$next   = (string) ( $config['saved_as'] ?? '' );
+		$next   = $manager->has_flyout( $next ) ? $next : $flyout_id;
+		$record = self::run( [ $manager, 'load_record' ], 'load', $next, $item_id );
+		$html   = is_object( $record ) && ! is_wp_error( $record )
+			? self::draw( $manager, (array) $manager->get_flyout( $next ), $record, $item_id, true )
+			: '';
+
+		return [
+			'id'     => $item_id,
+			'flyout' => $next,
+			'html'   => is_string( $html ) ? $html : '',
+		];
 	}
 
 	/**

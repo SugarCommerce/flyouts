@@ -20,6 +20,7 @@ use SugarCommerce\Fields\Field;
 use SugarCommerce\Flyouts\Traits\Manager\Building;
 use SugarCommerce\Flyouts\Traits\Manager\Fields;
 use SugarCommerce\Flyouts\Traits\Manager\Header;
+use SugarCommerce\Flyouts\Traits\Manager\Inline;
 use SugarCommerce\Flyouts\Traits\Manager\Registration;
 use SugarCommerce\Flyouts\Traits\Manager\Rendering;
 use SugarCommerce\Flyouts\Traits\Manager\Scripts;
@@ -37,6 +38,7 @@ class Manager {
 	use Building;
 	use Header;
 	use Fields;
+	use Inline;
 	use Rendering;
 	use Scripts;
 	use Triggers;

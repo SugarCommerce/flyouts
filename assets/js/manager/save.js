@@ -74,6 +74,18 @@ export function bindHandlers( flyout, flyoutId, config ) {
 
 	bindMenu( flyout, config );
 
+	bindForm( flyout, config );
+}
+
+/**
+ * Make what can be pressed in a form work, wherever it is drawn: its copy
+ * buttons and its rows' actions; and take what was said about a field away
+ * once the field is being put right.
+ *
+ * @param {Element} flyout The panel, or a form drawn in a page.
+ * @param {Object}  config The trigger's.
+ */
+export function bindForm( flyout, config ) {
 	on( flyout, 'click', '.wp-flyout-copy', ( event, button ) => {
 		event.preventDefault();
 

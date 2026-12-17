@@ -94,6 +94,19 @@ class RestApi {
 			] ),
 		] );
 
+		// Whether a form could be saved as it stands, without saving it.
+		register_rest_route( self::rest_namespace(), '/check', [
+			'methods'             => 'POST',
+			'callback'            => [ __CLASS__, 'handle_check' ],
+			'permission_callback' => [ __CLASS__, 'check_permission' ],
+			'args'                => array_merge( self::get_common_args(), [
+				'form_data' => [
+					'required' => true,
+					'type'     => 'object',
+				],
+			] ),
+		] );
+
 		// Delete record.
 		register_rest_route( self::rest_namespace(), '/delete', [
 			'methods'             => 'POST',
@@ -140,6 +153,13 @@ class RestApi {
 				'type'              => [ 'integer', 'string' ],
 				'default'           => 0,
 				'sanitize_callback' => [ __CLASS__, 'sanitize_item_id' ],
+			],
+
+			// Drawn in a page rather than in a panel over it.
+			'inline'  => [
+				'required' => false,
+				'type'     => 'boolean',
+				'default'  => false,
 			],
 		];
 	}

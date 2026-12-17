@@ -4364,3 +4364,48 @@
 .wp-flyout-markup > .wp-flyout-more {
     margin-top: -4px;
 }
+
+/* A form in a page --------------------------------------------------------- */
+
+/*
+ * The same tabs and cards with no panel round them: as wide as what holds
+ * them, as tall as they are, and scrolled by the page. Everything a panel
+ * needs to slide in over the page is undone here, at every width.
+ */
+.wp-flyout.wp-flyout-inline {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    width: auto;
+    max-height: none;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    transition: none;
+    visibility: visible;
+}
+
+.wp-flyout-inline > .wp-flyout-tabs {
+    background: none;
+}
+
+.wp-flyout-inline > .wp-flyout-tabs .wp-flyout-tab-nav {
+    padding: 0 0 8px;
+}
+
+.wp-flyout-inline > .wp-flyout-body {
+    overflow: visible;
+    padding: 16px 0 0;
+}
+
+/* While what is in it is being stored. */
+.wp-flyout-holder[aria-busy="true"] > .wp-flyout-inline {
+    opacity: 0.6;
+}
+
+/* Over the page, where somebody is looking, not at the foot of a form that
+   may be three screens tall. */
+.wp-flyout-inline > .wp-flyout-toast {
+    position: fixed;
+    bottom: 24px;
+}

@@ -129,6 +129,39 @@ final class Flyouts {
 	}
 
 	/**
+	 * The place in a page a panel's form is drawn in, rather than sliding
+	 * in over it: for a record that has a page of its own.
+	 *
+	 * Every key of `args` is data, the record's `id` among them.
+	 *
+	 * @param string               $id   `{prefix}_{name}`.
+	 * @param array<string, mixed> $args The record's data.
+	 *
+	 * @return string Markup, or empty for a panel nobody registered.
+	 * @since 1.0.0
+	 */
+	public static function inline( string $id, array $args = [] ): string {
+		$resolved = Registry::resolve( $id );
+
+		return $resolved ? $resolved['manager']->get_inline( $resolved['flyout_id'], $args ) : '';
+	}
+
+	/**
+	 * Print the place in a page a panel's form is drawn in.
+	 *
+	 * @param string               $id   `{prefix}_{name}`.
+	 * @param array<string, mixed> $args The record's data.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
+	public static function render_inline( string $id, array $args = [] ): void {
+		// Markup this library assembled and escaped as it built it.
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo self::inline( $id, $args );
+	}
+
+	/**
 	 * The manager behind a prefix.
 	 *
 	 * @param string $prefix The prefix panels were registered under.

@@ -1,7 +1,8 @@
 <?php return array(
 	'dependencies' => array(
 		'wp-api-fetch',
-		'wp-dom-ready'
+		'wp-dom-ready',
+		'wp-hooks'
 	),
-	'version' => '5f61a81a6151fe521941'
+	'version' => '5caced92a340b016c18b'
 );

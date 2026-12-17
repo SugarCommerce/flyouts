@@ -60,6 +60,9 @@ trait Registration {
 			'validate'    => null,
 			'save'        => null,
 			'delete'      => null,
+			'inline'      => null,
+			'check'       => null,
+			'saved_as'    => '',
 		];
 
 		$config = wp_parse_args( $config, $defaults );

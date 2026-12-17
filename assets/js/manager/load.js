@@ -319,6 +319,32 @@ export function teardown( flyout ) {
 }
 
 /**
+ * Every panel in the page: not a form drawn in it (inline/inline.js), which
+ * is the page's and stays where it is.
+ *
+ * @return {Element[]} The panels.
+ */
+const panels = () => all( '.wp-flyout:not(.wp-flyout-inline)' );
+
+/**
+ * Start the fields in a panel.
+ *
+ * Every field in here is the fields package's, and it binds its modules on
+ * DOMContentLoaded -- long past by the time this markup arrives. Its init()
+ * is safe to call again for exactly this, and each module marks what it has
+ * bound.
+ *
+ * @param {Element} flyout The panel.
+ */
+export function startFields( flyout ) {
+	const fields = fieldsModules();
+
+	if ( fields && 'function' === typeof fields.init ) {
+		fields.init( flyout );
+	}
+}
+
+/**
  * Take every panel off the page, open or not.
  *
  * A closed panel is left in the document until the next one is loaded,
@@ -328,7 +354,7 @@ export function teardown( flyout ) {
  * closed.
  */
 export function clear() {
-	all( '.wp-flyout' ).forEach( ( flyout ) => {
+	panels().forEach( ( flyout ) => {
 		teardown( flyout );
 		panel.discard( flyout.id );
 	} );
@@ -368,8 +394,7 @@ export function displayFlyout( html, config, options = {} ) {
 	clear();
 	insert( document.body, html );
 
-	const flyouts = all( '.wp-flyout' );
-	const flyout = flyouts[ flyouts.length - 1 ];
+	const flyout = panels().pop();
 
 	if ( ! flyout ) {
 		return;
@@ -401,15 +426,7 @@ export function displayFlyout( html, config, options = {} ) {
 
 	announceStep( flyout, options.announce );
 
-	// Every field in here is the fields package's, and it binds its modules
-	// on DOMContentLoaded -- long past by the time this markup arrives. Its
-	// init() is safe to call again for exactly this, and each module marks
-	// what it has bound.
-	const fields = fieldsModules();
-
-	if ( fields && 'function' === typeof fields.init ) {
-		fields.init( flyout );
-	}
+	startFields( flyout );
 
 	// After the fields package, so what it does to a field while setting it
 	// up is part of how the form started and not a change to it.

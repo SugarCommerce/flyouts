@@ -29,6 +29,7 @@ rest of the admin uses.
 * Put the things that are not Save in a menu beside the close button
 * Step to the previous or next row without closing the panel
 * Ask before throwing away a change, and say which field a save rejected
+* Draw the same form in a page of its own, saved with the post it is under
 
 ## Installation
 
@@ -337,6 +338,69 @@ The default footer is Delete, Cancel and Save. A footer of your own
 `wp-flyout-cancel` to make it one, and the attribute `data-always-enabled`
 to a `wp-flyout-save` button that should be live whether or not the form
 has changed.
+
+## In a page instead of a panel
+
+A record with a page of its own -- a product that has a post -- can have the
+same form on that page. Print its place, and load the panels' scripts there:
+
+```php
+add_meta_box( 'shop-product', __( 'Product', 'my-plugin' ), function ( $post ) {
+	Flyouts::render_inline( 'shop_product', [ 'id' => my_plugin_product_of( $post->ID ) ] );
+}, 'product' );
+
+add_action( 'admin_enqueue_scripts', fn() => Flyouts::manager( 'shop' )->enqueue_assets() );
+```
+
+It is the same flyout, loaded and saved by the same callbacks. `inline` says
+how it is laid out there: handed the flyout's configuration, with what add-ons
+put in it, it answers with the one to draw. A field it takes out is one the
+page has itself:
+
+```php
+Flyouts::register( 'shop_product', [
+	'title'  => __( 'Product', 'my-plugin' ),
+	'tabs'   => [ 'details' => __( 'Details', 'my-plugin' ) ],
+	'fields' => [
+		'title' => [ 'type' => 'text', 'label' => __( 'Title', 'my-plugin' ), 'tab' => 'details' ],
+		'price' => [ 'type' => 'number', 'label' => __( 'Price', 'my-plugin' ), 'tab' => 'details' ],
+	],
+	'inline' => function ( array $flyout ): array {
+		unset( $flyout['fields']['title'] );
+
+		return $flyout;
+	},
+	'load'   => fn( $id ) => my_plugin_get_product( $id ),
+	'check'  => fn( $id, $data ) => my_plugin_check_product( $data ),
+	'save'   => fn( $id, $data ) => my_plugin_save_product( $id, $data ),
+] );
+```
+
+`save` is still handed every field: one the form left out has the value
+`load` gives it, so the same callback serves both.
+
+The form has no Save of its own. In the block editor, hand it to the post:
+
+```js
+const { inline } = window.SugarCommerceFlyouts[ 'my-plugin-sugarcommerce-flyouts' ];
+const form = inline.mount( document.querySelector( '.wp-flyout-holder' ) );
+
+inline.saveWithPost( form, { id: () => theRecordThePostWasGiven() } );
+```
+
+Before the post is saved the form is checked -- the flyout's `validate`, then
+its `check`, which answers true or a `WP_Error` -- and a refusal stops the
+whole save, with the message under its field and in WordPress's own notice.
+Once the post is saved the form is, and it is drawn again as it was stored,
+on the same tab with the same rows open. An autosave leaves it alone, and
+leaving the page with a change in it asks first.
+
+`id` is for a form drawn before its record existed: it is asked once the post
+is saved. Such a form is usually a second flyout, the one that adds; its
+`saved_as` names the flyout that shows the record from then on.
+
+Elsewhere, the page calls `form.check()` and `form.save()` itself. Both
+reject when something is wrong, once the form has said so.
 
 ## Previous and next
 

@@ -117,6 +117,11 @@ trait Building {
 			) );
 		}
 
+		// In a page there is nothing under the form: the page saves it.
+		if ( ! empty( $config['is_inline'] ) ) {
+			return $flyout->set_inline();
+		}
+
 		$actions = ! empty( $config['actions'] )
 			? $config['actions']
 			: $this->get_default_actions( $config, $id );

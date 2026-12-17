@@ -233,9 +233,14 @@ export function afterAction( flyout, config, response ) {
 		// into its form, which a fresh copy would throw away. Then it is
 		// asked about, as it is for every other way of replacing what is in
 		// the panel; kept, the panel stays as it is until it is next opened.
-		setTimeout(
-			() => request( config, { force: ! isDirty( flyout ) } ),
-			CLOSE_AFTER
-		);
+		// A form in a page has nobody to ask, and stays as it is until the
+		// page is saved.
+		setTimeout( () => {
+			if ( ! config.redraw ) {
+				request( config, { force: ! isDirty( flyout ) } );
+			} else if ( ! isDirty( flyout ) ) {
+				config.redraw();
+			}
+		}, CLOSE_AFTER );
 	}
 }

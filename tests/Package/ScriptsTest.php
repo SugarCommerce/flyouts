@@ -73,7 +73,7 @@ final class ScriptsTest extends TestCase {
 		$this->assertStringEndsWith( '/assets/build/wp-flyout.js', (string) $src );
 		$this->assertSame( Files::built_manifest( self::FILE, 'wp-flyout' )['version'], $ver );
 		$this->assertTrue( $args['in_footer'] ?? $args );
-		$this->assertSame( [ 'wp-api-fetch', 'wp-dom-ready' ], $GLOBALS['flyouts_test_scripts'][ $handle ] );
+		$this->assertSame( [ 'wp-api-fetch', 'wp-dom-ready', 'wp-hooks' ], $GLOBALS['flyouts_test_scripts'][ $handle ] );
 	}
 
 	/**

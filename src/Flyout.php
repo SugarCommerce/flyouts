@@ -79,7 +79,8 @@ class Flyout {
      *     identity: array<string, mixed>|null,
      *     size: string,
      *     position: string,
-     *     classes: array<string>
+     *     classes: array<string>,
+     *     inline: bool
      * }
      */
     private array $config = [
@@ -97,6 +98,7 @@ class Flyout {
 		'position' => 'right',  // right or left
 		'classes'  => [],
 		'parts'    => [],      // Parts shown by a field's value (Parts)
+		'inline'   => false,   // Drawn in a page: no header, not a dialog
     ];
 
     /**
@@ -363,6 +365,19 @@ class Flyout {
     }
 
     /**
+     * Draw the flyout as part of a page: its tabs and its form, with no
+     * header and not as a dialog.
+     *
+     * @return self Returns instance for method chaining
+     * @since 1.0.0
+     */
+    public function set_inline(): self {
+        $this->config['inline'] = true;
+
+        return $this;
+    }
+
+    /**
      * Check if flyout has tabs
      *
      * @return bool True if tabs are configured
@@ -394,10 +409,13 @@ class Flyout {
      *
      */
     public function render(): string {
+        $inline  = $this->config['inline'];
         $classes = [
 			'wp-flyout',
-			'wp-flyout-' . $this->config['size'],  // Changed from 'width' to 'size'
-			'wp-flyout-' . $this->config['position'],
+			...( $inline ? [ 'wp-flyout-inline' ] : [
+				'wp-flyout-' . $this->config['size'],  // Changed from 'width' to 'size'
+				'wp-flyout-' . $this->config['position'],
+			] ),
 			...$this->config['classes'],
         ];
 
@@ -408,19 +426,26 @@ class Flyout {
         ?>
         <div id="<?php echo esc_attr( $this->id ); ?>"
             class="<?php echo esc_attr( implode( ' ', array_filter( $classes ) ) ); ?>"
+            <?php if ( $inline ) : ?>
+            role="group"
+            aria-label="<?php echo esc_attr( $this->config['title'] ); ?>"
+            <?php else : ?>
             role="dialog"
             aria-modal="true"
             aria-labelledby="<?php echo esc_attr( $this->id ); ?>-title"
             tabindex="-1"
+            <?php endif; ?>
             data-flyout-id="<?php echo esc_attr( $this->id ); ?>"
             data-flyout-build="<?php echo esc_attr( Runtime::handle() ); ?>"<?php if ( [] !== $this->config['parts'] ) : ?>
             data-flyout-parts="<?php echo esc_attr( (string) wp_json_encode( $this->config['parts'] ) ); ?>"<?php endif; ?>>
 
-            <?php do_action( "wp_flyout_before_header_{$this->id}", $this->config ); ?>
+            <?php if ( ! $inline ) : ?>
+                <?php do_action( "wp_flyout_before_header_{$this->id}", $this->config ); ?>
 
-            <?php $this->render_header(); ?>
+                <?php $this->render_header(); ?>
 
-            <?php do_action( "wp_flyout_after_header_{$this->id}", $this->config ); ?>
+                <?php do_action( "wp_flyout_after_header_{$this->id}", $this->config ); ?>
+            <?php endif; ?>
 
             <?php if ( $this->has_tabs() ) : ?>
                 <?php $this->render_tabs(); ?>

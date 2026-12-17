@@ -326,6 +326,75 @@ test( 'what cannot be saved stops the post being saved', async () => {
 	expect( sent( '/save' ) ).toHaveLength( 0 );
 } );
 
+test( 'what the post has to have is asked first, and an autosave is not', async () => {
+	const { holder, form } = await place( 7 );
+	const check = vi.fn( ( edits ) => {
+		if ( ! edits.title ) {
+			throw new Error( 'It needs a title.' );
+		}
+	} );
+
+	saveWithPost( form, { check } );
+	type( holder, 'price', '9' );
+
+	expect( await savePost() ).toEqual( [ 'It needs a title.' ] );
+	expect( sent( '/check' ) ).toHaveLength( 0 );
+
+	expect( await savePost( { isAutosave: true } ) ).toContain( 'post' );
+	expect( check ).toHaveBeenCalledTimes( 1 );
+} );
+
+test( 'why is what the editor says, each time', async () => {
+	const { holder, form } = await place( 7 );
+	const listeners = new Set();
+	let notices = [];
+
+	const change = ( next ) => {
+		notices = next;
+		[ ...listeners ].forEach( ( listener ) => listener() );
+	};
+	const put = ( content, { id } ) =>
+		change( [
+			...notices.filter( ( n ) => n.id !== id ),
+			{ id, content },
+		] );
+
+	window.wp = {
+		data: {
+			dispatch: () => ( {
+				createErrorNotice: put,
+				removeNotice: ( id ) =>
+					change( notices.filter( ( n ) => n.id !== id ) ),
+			} ),
+			select: () => ( { getNotices: () => notices } ),
+			subscribe: ( listener ) => {
+				listeners.add( listener );
+
+				return () => listeners.delete( listener );
+			},
+		},
+	};
+
+	saveWithPost( form );
+	type( holder, 'price', 'x' );
+
+	for ( const message of [ 'That is not a price.', 'Nor is that.' ] ) {
+		routes.refuse( '/check', { message, data: {} } );
+		await savePost();
+
+		// What WordPress does once a save has failed.
+		change( [ ...notices ] );
+		put( 'Updating failed.', { id: 'editor-save' } );
+
+		expect( notices ).toEqual( [
+			{ id: 'editor-save', content: message },
+		] );
+		expect( listeners.size ).toBe( 0 );
+	}
+
+	delete window.wp;
+} );
+
 test( 'a new one is saved with the record its post was given, changed or not', async () => {
 	const { holder, form } = await place( '', 'productnew' );
 

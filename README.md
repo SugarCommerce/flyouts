@@ -390,14 +390,16 @@ inline.saveWithPost( form, { id: () => theRecordThePostWasGiven() } );
 
 Before the post is saved the form is checked -- the flyout's `validate`, then
 its `check`, which answers true or a `WP_Error` -- and a refusal stops the
-whole save, with the message under its field and in WordPress's own notice.
+whole save, with the message under its field and at the top of the editor.
 Once the post is saved the form is, and it is drawn again as it was stored,
 on the same tab with the same rows open. An autosave leaves it alone, and
 leaving the page with a change in it asks first.
 
 `id` is for a form drawn before its record existed: it is asked once the post
 is saved. Such a form is usually a second flyout, the one that adds; its
-`saved_as` names the flyout that shows the record from then on.
+`saved_as` names the flyout that shows the record from then on. `check` is for
+what the post itself has to have: handed what is about to be saved, it throws
+an `Error` to refuse it.
 
 Elsewhere, the page calls `form.check()` and `form.save()` itself. Both
 reject when something is wrong, once the form has said so.

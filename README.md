@@ -383,7 +383,7 @@ It takes the width it is given. Its tabs are a list down the side, each with
 the `icon` it names (`'prices' => [ 'label' => __( 'Prices', 'my-plugin' ),
 'icon' => 'heroicons-outline:tag' ]`), so there is room for as many as a plugin
 and its add-ons have; on a small screen they are a row across the top. On a
-wide one, a repeater row with tabs of its own shows them side by side.
+wide one, the short fields of a repeater row share a line.
 
 The form has no Save of its own. In the block editor, hand it to the post:
 

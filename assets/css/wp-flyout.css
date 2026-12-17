@@ -4591,38 +4591,58 @@
     background-size: 0 2px;
 }
 
-/* A row's own tabs (the fields package's switch) are there because a panel
-   is narrow. With the room, each is a column, under its name. */
-@media (min-width: 1600px) {
-    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-tablist {
-        display: none;
+/* A row's own tabs (the fields package's switch), one shown at a time as in
+   a panel. The width goes to fewer lines, not to more fields at once: each
+   tab as wide as its name, and short controls in a line, as wide as what is
+   typed in them rather than as the page. */
+@media (min-width: 1200px) {
+    .wp-flyout-inline .field-kit__panel-tabs--switch > .field-kit__panel-tablist {
+        width: fit-content;
     }
 
-    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-bodies {
-        display: grid;
-        grid-auto-columns: minmax(0, 1fr);
-        grid-auto-flow: column;
-        gap: 48px;
+    .wp-flyout-inline .field-kit__panel-tabs--switch > .field-kit__panel-tablist > .field-kit__panel-tab {
+        flex: none;
+        padding-inline: 20px;
     }
 
-    /* Over `[hidden]`, which the switch's script puts on all but one. */
-    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-bodies > .field-kit__panel-body {
-        display: flex !important;
-        align-content: flex-start;
-        position: relative;
-        margin: 0;
+    .wp-flyout-inline .field-kit__panel-tabs--switch > .field-kit__panel-bodies > .field-kit__panel-body:not([hidden]) {
+        gap: 20px 24px;
+        align-items: flex-start;
     }
 
-    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-bodies > .field-kit__panel-body + .field-kit__panel-body::before {
-        content: "";
-        position: absolute;
-        inset-block: 0;
-        inset-inline-start: -24px;
-        border-inline-start: 1px solid #ddd;
+    .wp-flyout-inline .field-kit__panel-body > .field-kit__field.field-kit__field:is(.field-kit__field--text, .field-kit__field--ajax) {
+        flex: 1 1 14rem;
+        max-width: 24rem;
     }
 
-    .wp-flyout-inline .field-kit__repeater-fields > .field-kit__panel-tabs--switch > .field-kit__panel-bodies > .field-kit__panel-body > .field-kit__panel-heading {
+    .wp-flyout-inline .field-kit__panel-body > .field-kit__field.field-kit__field--button_group {
+        flex: none;
+        width: auto;
+    }
+
+    /* As tall as the boxes on its line. */
+    .wp-flyout-inline .field-kit__panel-body > .field-kit__field--button_group .field-kit__button-group .field-kit__button-group-option label {
         display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        height: 32px;
+    }
+
+    .wp-flyout-inline .field-kit__panel-body > .field-kit__field.field-kit__field--half {
+        flex: 0 1 10rem;
+        width: 10rem;
+        max-width: 10rem;
+    }
+
+    .wp-flyout-inline .field-kit__panel-body > .field-kit__field.field-kit__field--list {
+        flex: 1 1 24rem;
+        max-width: 36rem;
+    }
+
+    /* A line each still, if not the whole of it: the margin takes the rest. */
+    .wp-flyout-inline .field-kit__panel-body > :is(.field-kit__field--attachments, .field-kit__repeater-fold) {
+        max-width: 48rem;
+        margin-inline-end: max(0px, calc(100% - 48rem));
     }
 }
 

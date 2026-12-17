@@ -192,6 +192,59 @@ describe( 'the form', () => {
 	} );
 } );
 
+describe( 'a control the server drew', () => {
+	const drawn = {
+		title: 'Add a file',
+		fields: [
+			{
+				type: 'html',
+				label: 'File',
+				html: '<div class="field-kit__media"><input name="file" required value=""><button type="button">Choose file</button></div>',
+				description: 'Kept in a protected folder.',
+			},
+		],
+	};
+
+	test( 'is put in the form with its label and its note, and started', () => {
+		const start = vi.fn();
+
+		open( flyout, drawn, { submit: vi.fn(), start } );
+
+		const label = dialog().querySelector( 'label' );
+
+		expect( label.textContent ).toBe( 'File' );
+		expect( label.control ).toBe( control( 'file' ) );
+		expect(
+			document.getElementById(
+				control( 'file' ).getAttribute( 'aria-describedby' )
+			).textContent
+		).toBe( 'Kept in a protected folder.' );
+		expect( dialog().querySelector( 'button' ).textContent ).toBe(
+			'Choose file'
+		);
+		expect( start ).toHaveBeenCalledWith( dialog() );
+	} );
+
+	test( 'is asked for when empty, and sent when not', async () => {
+		const submit = vi.fn( () => Promise.resolve( { success: true } ) );
+
+		open( flyout, drawn, { submit } );
+
+		dialog()
+			.querySelector( 'form' )
+			.dispatchEvent( new Event( 'submit', { cancelable: true } ) );
+		expect( submit ).not.toHaveBeenCalled();
+
+		type( 'file', 'mixes/final.zip' );
+		dialog()
+			.querySelector( 'form' )
+			.dispatchEvent( new Event( 'submit', { cancelable: true } ) );
+		await settle();
+
+		expect( submit ).toHaveBeenCalledWith( { file: 'mixes/final.zip' } );
+	} );
+} );
+
 describe( 'sending', () => {
 	test( 'a required field left empty says so and sends nothing', () => {
 		const submit = vi.fn();

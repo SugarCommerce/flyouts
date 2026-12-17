@@ -19,6 +19,9 @@
  * that came back from the browser is not one it should trust. Everything
  * else goes back to the same action as `fields`.
  *
+ * `html` is a control the server drew -- one of the fields package's, such
+ * as a file to choose -- given as markup; what is named in it is sent.
+ *
  * It is a dialog in its own right. Focus goes to the first field and stays
  * inside; Escape and Cancel close it, asking first when something has been
  * typed; Command or Ctrl with Enter sends; and focus goes back to whatever
@@ -32,6 +35,28 @@ let count = 0;
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
 	'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Say something under a field, and that it is about the field.
+ *
+ * @param {Element}      wrap    The field.
+ * @param {Element|null} control Its control.
+ * @param {string}       text    What to say; nothing for none.
+ * @param {string}       id      The field's id.
+ */
+function explain( wrap, control, text, id ) {
+	if ( ! text ) {
+		return;
+	}
+
+	wrap.append(
+		make( 'p', { class: 'wp-flyout-prompt-note', id: id + '-note' }, text )
+	);
+
+	if ( control ) {
+		control.setAttribute( 'aria-describedby', id + '-note' );
+	}
+}
 
 /**
  * One field of the form.
@@ -62,13 +87,31 @@ export function field( spec, id ) {
 		return wrap;
 	}
 
-	wrap.append(
-		make(
-			'label',
-			{ class: 'wp-flyout-prompt-label', for: id },
-			spec.label || ''
-		)
+	const label = make(
+		'label',
+		{ class: 'wp-flyout-prompt-label', for: id },
+		spec.label || ''
 	);
+
+	wrap.append( label );
+
+	if ( 'html' === spec.type ) {
+		// The server's own markup, as the panel it is in is.
+		wrap.insertAdjacentHTML( 'beforeend', spec.html || '' );
+
+		control = wrap.querySelector( 'input, textarea, select' );
+
+		if ( control ) {
+			control.id = control.id || id;
+			control.classList.add( 'wp-flyout-prompt-control' );
+			control.setAttribute( 'data-initial', control.value );
+			label.setAttribute( 'for', control.id );
+		}
+
+		explain( wrap, control, spec.description, id );
+
+		return wrap;
+	}
 
 	if ( 'textarea' === spec.type ) {
 		control = make( 'textarea', { rows: spec.rows || 6 } );
@@ -121,17 +164,7 @@ export function field( spec, id ) {
 	}
 
 	wrap.append( control );
-
-	if ( spec.description ) {
-		wrap.append(
-			make(
-				'p',
-				{ class: 'wp-flyout-prompt-note', id: id + '-note' },
-				spec.description
-			)
-		);
-		control.setAttribute( 'aria-describedby', id + '-note' );
-	}
+	explain( wrap, control, spec.description, id );
 
 	return wrap;
 }
@@ -156,6 +189,7 @@ export function close( flyout ) {
  * @param {Object}   options           What the prompt asks, and what is done with the answer.
  * @param {Function} options.submit    Given the fields; returns a promise of the answer.
  * @param {Function} [options.done]    Given the answer, once it is a success.
+ * @param {Function} [options.start]   Given the dialog once it is in the page, to start what the server drew in it.
  * @param {Element}  [options.opener]  What to hand focus back to.
  * @param {Object}   [options.strings] The sentences, translated.
  * @return {Element} The dialog.
@@ -558,6 +592,10 @@ export function open( flyout, form, options ) {
 
 	flyout.classList.add( 'has-prompt' );
 	flyout.append( layer );
+
+	if ( 'function' === typeof options.start ) {
+		options.start( dialog );
+	}
 
 	( first() || cancel ).focus();
 

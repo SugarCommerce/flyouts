@@ -284,7 +284,10 @@ back to the same action as `fields`:
 ```
 
 A field is `text`, `email`, `date`, `number` (with optional `min`, `max` and
-`step`), `select` (with `options`, value to label), `textarea` or `static`.
+`step`), `select` (with `options`, value to label), `textarea`, `html` or
+`static`. `html` is a control drawn by the server, as its `html` -- one of the
+fields package's, such as a `file_url` to choose -- and is started as a
+panel's fields are; whatever is named in it is sent.
 A `static` field is
 shown and never sent, for what the server already knows — it should not
 trust a recipient that came back from the browser. A `WP_Error` whose data

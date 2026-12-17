@@ -18,7 +18,7 @@ import { api } from '../lib/request';
 import { itemId } from '../lib/store';
 import { open as openPrompt } from '../prompt/prompt';
 import { isDirty, markClean } from './dirty';
-import { request } from './load';
+import { request, startFields } from './load';
 
 // How long a panel stays as it is under the toast before it is drawn again.
 export const CLOSE_AFTER = 900;
@@ -191,6 +191,7 @@ export function askFor( flyout, config, response, body, opener ) {
 	openPrompt( flyout, response.form, {
 		opener,
 		strings: strings(),
+		start: startFields,
 		submit: ( fields ) => api( '/action', { ...body, fields } ),
 		done: ( answer ) => {
 			afterAction( flyout, config, answer );

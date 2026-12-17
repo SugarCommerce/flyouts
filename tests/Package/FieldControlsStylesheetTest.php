@@ -126,7 +126,8 @@ final class FieldControlsStylesheetTest extends TestCase {
 	/**
 	 * Core's colour picker keeps core's look: the panel's rules for buttons,
 	 * text inputs and labels leave its swatch, Clear, hex box and wrapper
-	 * alone -- without the exclusion adding weight to those rules.
+	 * alone -- without the exclusion adding weight to those rules. So do the
+	 * button's leave the space a new card goes in.
 	 */
 	public function test_cores_colour_picker_is_left_alone(): void {
 		$css = self::css();
@@ -135,7 +136,7 @@ final class FieldControlsStylesheetTest extends TestCase {
 		$this->assertNotEmpty( $buttons[0] );
 
 		foreach ( $buttons[0] as $selector ) {
-			$this->assertStringContainsString( ':not(:where(.wp-color-result, .wp-picker-clear))', $selector );
+			$this->assertStringContainsString( ':not(:where(.wp-color-result, .wp-picker-clear, .field-kit__repeater--cards > p > .field-kit__repeater-add))', $selector );
 		}
 
 		preg_match_all( '/\.wp-flyout-body input\[type="text"\][^,{\n]*/', $css, $inputs );

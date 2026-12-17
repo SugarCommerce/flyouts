@@ -590,7 +590,8 @@
  * so the slot goes the moment a row is added and comes back when the last
  * one is removed. A browser without :has() shows the two lines as before.
  */
-.wp-flyout-body .field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]) {
+/* Cards side by side have a space of their own for the first. */
+.wp-flyout-body .field-kit__repeater:not(.field-kit__repeater--cards):has(> .field-kit__repeater-rows[data-empty="true"]) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1980,6 +1981,7 @@
 .wp-flyout-body .field-kit__amount,
 .wp-flyout-body .field-kit__money {
     display: flex;
+    box-sizing: border-box;
     width: 100%;
     max-width: none;
 }
@@ -2048,6 +2050,49 @@
     border: 0;
     background: transparent;
     color: var(--wp-flyout-text-muted);
+}
+
+/*
+ * A control with another's at its end is one field too: the edge and the
+ * ring are the fields package's `joined` box's, and neither of the two in it
+ * has its own.
+ */
+.wp-flyout-body .field-kit__joined.field-kit__joined {
+    border-color: var(--wp-flyout-control-border);
+    border-radius: var(--wp-flyout-control-radius);
+    box-shadow: 0 1px 0 rgba(17, 18, 20, 0.04);
+    transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.wp-flyout-body .field-kit__joined.field-kit__joined:hover {
+    border-color: #a3a7ad;
+}
+
+.wp-flyout-body .field-kit__joined.field-kit__joined:focus-within {
+    border-color: var(--wp-flyout-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--wp-flyout-primary) 22%, transparent);
+}
+
+.wp-flyout-body .field-kit__joined.field-kit__joined :is(input, select) {
+    min-height: 36px;
+    margin: 0;
+    padding-inline-end: 4px;
+}
+
+.wp-flyout-body .field-kit__joined.field-kit__joined select {
+    padding-inline: 2px 24px;
+    background-position: right 8px top 55%;
+    background-size: 14px;
+    font-size: 13px;
+}
+
+/* The figure has all of the room there is between the two. */
+.wp-flyout-body .field-kit__joined.field-kit__joined .field-kit__money > .field-kit__money-symbol + input.field-kit__money-value {
+    padding-inline: 5px 2px;
+}
+
+[dir="rtl"] .wp-flyout-body .field-kit__joined.field-kit__joined select {
+    background-position: left 8px top 55%;
 }
 
 /* A picture, chosen the way a featured image is ------------------------- */
@@ -2192,9 +2237,10 @@
  * rounded box with the colour leaking round both ends. It is core's widget and keeps core's look; the text
  * input rules above leave its hex box alone for the same reason. Both are
  * excluded through :where(), so the exclusion adds no weight and every
- * rule that out-ranked these still does.
+ * rule that out-ranked these still does. So is the one that adds a card to
+ * a row of them, which is the space the card goes in.
  */
-.wp-flyout-body .button:not(.button-primary):not(.button-link):not(.button-link-delete):not(:where(.wp-color-result, .wp-picker-clear)) {
+.wp-flyout-body .button:not(.button-primary):not(.button-link):not(.button-link-delete):not(:where(.wp-color-result, .wp-picker-clear, .field-kit__repeater--cards > p > .field-kit__repeater-add)) {
     min-height: 38px;
     padding: 0 14px;
     border: 1px solid var(--wp-flyout-control-border);
@@ -2207,7 +2253,7 @@
     color: var(--wp-flyout-text);
 }
 
-.wp-flyout-body .button:not(.button-primary):not(.button-link):not(.button-link-delete):not(:where(.wp-color-result, .wp-picker-clear)):hover {
+.wp-flyout-body .button:not(.button-primary):not(.button-link):not(.button-link-delete):not(:where(.wp-color-result, .wp-picker-clear, .field-kit__repeater--cards > p > .field-kit__repeater-add)):hover {
     border-color: #a3a7ad;
     background: #fafafa;
     color: var(--wp-flyout-text);
@@ -4589,61 +4635,6 @@
    page full of them underlined in part reads as something loading. */
 .wp-flyout-inline :is(input, textarea).field-kit__counted.field-kit__counted:not(:focus, [data-count-state="near"], [data-count-state="soft"], [data-count-state="full"], [data-count-state="over"]) {
     background-size: 0 2px;
-}
-
-/* A row's own tabs (the fields package's switch), one shown at a time as in
-   a panel. The width goes to fewer lines, not to more fields at once: each
-   tab as wide as its name, and short controls in a line, as wide as what is
-   typed in them rather than as the page. */
-@media (min-width: 1200px) {
-    .wp-flyout-inline .field-kit__panel-tabs--switch > .field-kit__panel-tablist {
-        width: fit-content;
-    }
-
-    .wp-flyout-inline .field-kit__panel-tabs--switch > .field-kit__panel-tablist > .field-kit__panel-tab {
-        flex: none;
-        padding-inline: 20px;
-    }
-
-    .wp-flyout-inline .field-kit__panel-tabs--switch > .field-kit__panel-bodies > .field-kit__panel-body:not([hidden]) {
-        gap: 20px 24px;
-        align-items: flex-start;
-    }
-
-    .wp-flyout-inline .field-kit__panel-body > .field-kit__field.field-kit__field:is(.field-kit__field--text, .field-kit__field--ajax) {
-        flex: 1 1 14rem;
-        max-width: 24rem;
-    }
-
-    .wp-flyout-inline .field-kit__panel-body > .field-kit__field.field-kit__field--button_group {
-        flex: none;
-        width: auto;
-    }
-
-    /* As tall as the boxes on its line. */
-    .wp-flyout-inline .field-kit__panel-body > .field-kit__field--button_group .field-kit__button-group .field-kit__button-group-option label {
-        display: flex;
-        align-items: center;
-        box-sizing: border-box;
-        height: 32px;
-    }
-
-    .wp-flyout-inline .field-kit__panel-body > .field-kit__field.field-kit__field--half {
-        flex: 0 1 10rem;
-        width: 10rem;
-        max-width: 10rem;
-    }
-
-    .wp-flyout-inline .field-kit__panel-body > .field-kit__field.field-kit__field--list {
-        flex: 1 1 24rem;
-        max-width: 36rem;
-    }
-
-    /* A line each still, if not the whole of it: the margin takes the rest. */
-    .wp-flyout-inline .field-kit__panel-body > :is(.field-kit__field--attachments, .field-kit__repeater-fold) {
-        max-width: 48rem;
-        margin-inline-end: max(0px, calc(100% - 48rem));
-    }
 }
 
 /* Beside a list there is no room on a small screen: a row across the top,

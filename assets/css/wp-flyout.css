@@ -4658,11 +4658,8 @@
     border: 0;
 }
 
-.wp-flyout-inline .wp-flyout-tab-content--cards > .wp-flyout-section:not(:has(> .wp-flyout-section-title)) {
-    grid-column: 1 / -1;
-}
-
 .wp-flyout-inline .wp-flyout-tab-content--cards > .wp-flyout-section.wp-flyout-section:has(> .wp-flyout-section-title) {
+    grid-column: auto;
     padding: 18px;
     border: 1px solid #ddd;
     border-radius: 10px;

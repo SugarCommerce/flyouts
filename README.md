@@ -366,6 +366,39 @@ The default footer is Delete, Cancel and Save. A footer of your own
 to a `wp-flyout-save` button that should be live whether or not the form
 has changed.
 
+## Views: the same flyout with fewer fields
+
+A flyout opened from different places can show less in some of them: a
+quick edit from a list with the few fields people change most, or the panel
+a page opens without the fields the page has itself. `views` names each, a
+change to the configuration as `inline` is, and `view` says which one a
+request gets when it names none -- a name, or a callable answering one, so it
+can depend on who is asking:
+
+```php
+Flyouts::register( 'shop_product', [
+	'fields' => [ /* name, price, notes, … */ ],
+	'views'  => [
+		'quick' => function ( array $flyout ): array {
+			$flyout['fields'] = array_intersect_key( $flyout['fields'], array_flip( [ 'name', 'price' ] ) );
+
+			return $flyout;
+		},
+	],
+	'view'   => fn(): string => my_plugin_edits_on_pages() ? 'quick' : '',
+	'load'   => fn( $id ) => my_plugin_get_product( $id ),
+	'save'   => fn( $id, $data ) => my_plugin_save_product( $id, $data ),
+] );
+
+// A trigger that names a view: its load and its save both carry it.
+Flyouts::render_button( 'shop_product', [ 'id' => 42, 'view' => 'quick', 'text' => __( 'Quick edit', 'my-plugin' ) ] );
+```
+
+`save` is still handed every field: one the view left out has the value
+`load` gives it, never an emptied one. A view the flyout does not have is the
+whole flyout, and a form in a page (`inline`) is drawn from the whole flyout,
+whatever its `view`.
+
 ## In a page instead of a panel
 
 A record with a page of its own -- a product that has a post -- can have the

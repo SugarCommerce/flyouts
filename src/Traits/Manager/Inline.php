@@ -97,38 +97,4 @@ trait Inline {
 
 		return [ 'is_inline' => true ] + ( is_array( $inline ) ? $inline : $plain );
 	}
-
-	/**
-	 * What a form drawn in a page submitted, with the fields it left out as
-	 * the record has them.
-	 *
-	 * A `save` reads a field that was not sent as one that was emptied. So
-	 * it is handed every field the flyout has, whichever way the flyout was
-	 * drawn: these are the page's to change, and stay as they are.
-	 *
-	 * @param array<string, mixed> $config The flyout.
-	 * @param array<string, mixed> $shown  The same, from inline_config().
-	 * @param array<string, mixed> $values What was submitted, sanitized.
-	 * @param mixed                $record What `load` returned.
-	 *
-	 * @return array<string, mixed>
-	 * @since 1.0.0
-	 */
-	public function inline_values( array $config, array $shown, array $values, $record ): array {
-		if ( ! is_object( $record ) ) {
-			return $values;
-		}
-
-		$left_out = array_diff_key( (array) $config['fields'], (array) $shown['fields'] );
-
-		foreach ( $this->normalize_fields( $left_out ) as $key => $field ) {
-			$name = (string) $field['name'];
-
-			if ( ! array_key_exists( $name, $values ) && isset( $record->{$name} ) && ! $this->is_component( $field, (string) $key, $record ) ) {
-				$values[ $name ] = $record->{$name};
-			}
-		}
-
-		return $values;
-	}
 }

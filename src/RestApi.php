@@ -161,6 +161,14 @@ class RestApi {
 				'type'     => 'boolean',
 				'default'  => false,
 			],
+
+			// Drawn in one of the flyout's `views`; none is its own `view`.
+			'view'    => [
+				'required'          => false,
+				'type'              => 'string',
+				'default'           => '',
+				'sanitize_callback' => 'sanitize_key',
+			],
 		];
 	}
 

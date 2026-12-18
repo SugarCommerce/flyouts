@@ -512,6 +512,40 @@ describe( 'saving', () => {
 		).toEqual( [ true, false ] );
 	} );
 
+	test( 'a trigger that names a view loads and saves in it', async () => {
+		routes.answer( '/save', { success: true } );
+		document.body.innerHTML = trigger( 5, 'data-view="quick"' );
+
+		const flyout = await open( 5 );
+
+		type( flyout.querySelector( '[name="total"]' ), '12' );
+		await flush( vi );
+		flyout.querySelector( '.wp-flyout-save' ).click();
+		await flush( vi );
+
+		expect( routes.calls.map( ( c ) => [ c.route, c.body.view ] ) ).toEqual(
+			[
+				[ '/load', 'quick' ],
+				[ '/save', 'quick' ],
+			]
+		);
+	} );
+
+	test( 'a trigger that names none leaves the view to the server', async () => {
+		routes.answer( '/save', { success: true } );
+		const flyout = await open();
+
+		type( flyout.querySelector( '[name="total"]' ), '12' );
+		await flush( vi );
+		flyout.querySelector( '.wp-flyout-save' ).click();
+		await flush( vi );
+
+		expect( routes.calls.map( ( c ) => 'view' in c.body ) ).toEqual( [
+			false,
+			false,
+		] );
+	} );
+
 	test( 'an error that names a field is said under it, in its tab', async () => {
 		routes.refuse( '/save', {
 			code: 'too_low',

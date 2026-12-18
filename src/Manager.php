@@ -25,6 +25,7 @@ use SugarCommerce\Flyouts\Traits\Manager\Registration;
 use SugarCommerce\Flyouts\Traits\Manager\Rendering;
 use SugarCommerce\Flyouts\Traits\Manager\Scripts;
 use SugarCommerce\Flyouts\Traits\Manager\Triggers;
+use SugarCommerce\Flyouts\Traits\Manager\Views;
 
 /**
  * Orchestrates flyout registration, building, and asset management.
@@ -42,6 +43,7 @@ class Manager {
 	use Rendering;
 	use Scripts;
 	use Triggers;
+	use Views;
 
 	// =========================================================================
 	// PROPERTIES

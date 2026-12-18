@@ -61,6 +61,8 @@ trait Registration {
 			'save'        => null,
 			'delete'      => null,
 			'inline'      => null,
+			'views'       => [],
+			'view'        => '',
 			'check'       => null,
 			'saved_as'    => '',
 		];

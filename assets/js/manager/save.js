@@ -205,6 +205,9 @@ export function handleSave( flyout, flyoutId, config ) {
 		flyout: config.flyout,
 		item_id: config.data.id || data.id || 0,
 		form_data: data,
+
+		// Saved in the view it was drawn in, so what it left out is kept.
+		...( config.data.view ? { view: config.data.view } : {} ),
 	} )
 		.then( ( response ) => {
 			setButtonState( buttons, false );

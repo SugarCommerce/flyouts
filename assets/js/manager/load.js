@@ -148,6 +148,9 @@ export function loadFlyout( config, options = {} ) {
 		manager: config.manager,
 		flyout: config.flyout,
 		item_id: config.data.id || 0,
+
+		// One of the flyout's views, if the trigger names one (`data-view`).
+		...( config.data.view ? { view: config.data.view } : {} ),
 	} ).then(
 		( response ) =>
 			settled( () => {

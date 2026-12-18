@@ -61,7 +61,7 @@ trait Records {
 			);
 		}
 
-		$html = self::draw( $manager, $config, $data, $item_id, self::is_inline( $request ) );
+		$html = self::draw( $manager, self::shown( $manager, $config, $request ), $data, $item_id );
 
 		if ( is_wp_error( $html ) ) {
 			return $html;
@@ -86,6 +86,23 @@ trait Records {
 	}
 
 	/**
+	 * The flyout as a request's form is drawn: in a page (`inline`), in the
+	 * view the request names, or in the flyout's own `view`.
+	 *
+	 * @param Manager              $manager The manager.
+	 * @param array<string, mixed> $config  The flyout.
+	 * @param WP_REST_Request      $request Full request object.
+	 *
+	 * @return array<string, mixed>
+	 * @since 1.0.0
+	 */
+	private static function shown( Manager $manager, array $config, WP_REST_Request $request ): array {
+		return self::is_inline( $request )
+			? $manager->inline_config( $config )
+			: $manager->view_config( $config, (string) $request->get_param( 'view' ) );
+	}
+
+	/**
 	 * Draw a flyout for a record, in a panel or for a page.
 	 *
 	 * Inside the same guard as the other callbacks, because it runs some: a
@@ -93,17 +110,17 @@ trait Records {
 	 * that throws should be a message in the panel like any other.
 	 *
 	 * @param Manager              $manager The manager.
-	 * @param array<string, mixed> $config  The flyout.
+	 * @param array<string, mixed> $shown   The flyout as it is drawn: in a
+	 *                                      panel, a view or a page.
 	 * @param mixed                $data    What `load` returned.
 	 * @param mixed                $item_id The record's id.
-	 * @param bool                 $inline  For a page.
 	 *
 	 * @return string|WP_Error
 	 * @since 1.0.0
 	 */
-	private static function draw( Manager $manager, array $config, $data, $item_id, bool $inline ) {
+	private static function draw( Manager $manager, array $shown, $data, $item_id ) {
 		return self::run(
-			static fn(): string => $manager->build_flyout( $inline ? $manager->inline_config( $config ) : $config, $data, $item_id )->render(),
+			static fn(): string => $manager->build_flyout( $shown, $data, $item_id )->render(),
 			'render'
 		);
 	}
@@ -123,19 +140,19 @@ trait Records {
 	 */
 	private static function submitted( Manager $manager, array $config, WP_REST_Request $request ) {
 		$form_data = (array) $request->get_param( 'form_data' );
-		$inline    = self::is_inline( $request );
-		$shown     = $inline ? $manager->inline_config( $config ) : $config;
+		$shown     = self::shown( $manager, $config, $request );
 		$sanitized = $manager->sanitize( $shown['fields'], $form_data );
 
-		// The fields the page has, as the record has them now.
-		if ( $inline ) {
+		// The fields the form left out -- the page's, or those its view
+		// does not show -- as the record has them now.
+		if ( ! empty( $shown['is_inline'] ) || isset( $shown['shown_as'] ) ) {
 			$record = self::run( [ $manager, 'load_record' ], 'load', (string) $request->get_param( 'flyout' ), $request->get_param( 'item_id' ) );
 
 			if ( is_wp_error( $record ) ) {
 				return $record;
 			}
 
-			$sanitized = $manager->inline_values( $config, $shown, $sanitized, $record );
+			$sanitized = $manager->left_out_values( $config, $shown, $sanitized, $record );
 		}
 
 		$sanitized = apply_filters( 'wp_flyout_before_save_' . $manager->get_prefix(), $sanitized, $config );
@@ -312,7 +329,7 @@ trait Records {
 		$next   = $manager->has_flyout( $next ) ? $next : $flyout_id;
 		$record = self::run( [ $manager, 'load_record' ], 'load', $next, $item_id );
 		$html   = is_object( $record ) && ! is_wp_error( $record )
-			? self::draw( $manager, (array) $manager->get_flyout( $next ), $record, $item_id, true )
+			? self::draw( $manager, $manager->inline_config( (array) $manager->get_flyout( $next ) ), $record, $item_id )
 			: '';
 
 		return [

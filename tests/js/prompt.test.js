@@ -6,8 +6,12 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { close, field, open } from '../../assets/js/prompt/prompt';
+import { copy } from '../../assets/js/manager/copy';
 import { emit } from '../../assets/js/lib/events';
 import { layout } from './support/layout';
+
+// The clipboard, answered by each test.
+vi.mock( '../../assets/js/manager/copy', () => ( { copy: vi.fn() } ) );
 
 beforeAll( layout );
 
@@ -488,5 +492,171 @@ describe( 'focus', () => {
 				'wp-flyout-prompt-cancel'
 			)
 		).toBe( true );
+	} );
+} );
+
+describe( 'something to copy', () => {
+	const LINK = 'https://shop.test/account/?sugarcart_signin=abc123';
+	const SHOWN = {
+		title: 'Sign-in link',
+		submit: false,
+		fields: [
+			{
+				name: 'to',
+				type: 'static',
+				label: 'For',
+				value: 'ada@example.com',
+			},
+			{
+				name: 'link',
+				type: 'copy',
+				label: 'Link',
+				value: LINK,
+				description: 'It works once.',
+			},
+		],
+	};
+
+	/**
+	 * The box to copy from.
+	 *
+	 * @return {HTMLInputElement} It.
+	 */
+	const box = () => dialog().querySelector( '.wp-flyout-prompt-copy-text' );
+
+	/**
+	 * The Copy button.
+	 *
+	 * @return {HTMLButtonElement} It.
+	 */
+	const button = () =>
+		dialog().querySelector( '.wp-flyout-prompt-copy-button' );
+
+	test( 'is a box that cannot be typed in, labelled, its note read with it, focused with its text selected', () => {
+		open( flyout, SHOWN, { submit: vi.fn(), strings: { copy: 'Copy' } } );
+
+		expect( box().value ).toBe( LINK );
+		expect( box().readOnly ).toBe( true );
+		expect( box().name ).toBe( '' );
+		expect(
+			dialog().querySelector( `label[for="${ box().id }"]` ).textContent
+		).toBe( 'Link' );
+		expect( box().getAttribute( 'aria-describedby' ) ).toBe(
+			box().id + '-note'
+		);
+		expect( button().textContent ).toBe( 'Copy' );
+		expect( document.activeElement ).toBe( box() );
+		expect( box().selectionStart ).toBe( 0 );
+		expect( box().selectionEnd ).toBe( LINK.length );
+	} );
+
+	test( 'Copy copies it and says so, then goes back to Copy', async () => {
+		vi.useFakeTimers();
+		copy.mockResolvedValueOnce( true );
+		open( flyout, SHOWN, {
+			submit: vi.fn(),
+			strings: { copy: 'Copy', copied: 'Copied' },
+		} );
+
+		button().click();
+		await vi.advanceTimersByTimeAsync( 0 );
+
+		expect( copy ).toHaveBeenCalledWith( LINK );
+		expect( button().textContent ).toBe( 'Copied' );
+		expect( dialog().querySelector( '[role="status"]' ).textContent ).toBe(
+			'Copied'
+		);
+
+		await vi.advanceTimersByTimeAsync( 2000 );
+
+		expect( button().textContent ).toBe( 'Copy' );
+		vi.useRealTimers();
+	} );
+
+	test( 'where the clipboard says no, it says so and selects the text to copy by hand', async () => {
+		copy.mockResolvedValueOnce( false );
+		open( flyout, SHOWN, {
+			submit: vi.fn(),
+			strings: { copy: 'Copy', copyFailed: 'That could not be copied.' },
+		} );
+		button().focus();
+
+		button().click();
+		await settle();
+
+		expect( button().textContent ).toBe( 'Copy' );
+		expect( dialog().querySelector( '[role="status"]' ).textContent ).toBe(
+			'That could not be copied.'
+		);
+		expect( document.activeElement ).toBe( box() );
+	} );
+
+	test( 'in a form that sends, it is not sent', async () => {
+		const submit = vi.fn( () => Promise.resolve( { success: true } ) );
+
+		open(
+			flyout,
+			{
+				title: 'Key',
+				fields: [
+					{ name: 'key', type: 'copy', label: 'Key', value: 'K-1' },
+					{ name: 'note', type: 'text', label: 'Note' },
+				],
+			},
+			{ submit }
+		);
+		type( 'note', 'Hi' );
+		key( 'Enter', { metaKey: true } );
+
+		expect( submit ).toHaveBeenCalledWith( { note: 'Hi' } );
+		await settle();
+	} );
+} );
+
+describe( 'a form that only shows something', () => {
+	const SHOWN = {
+		title: 'Sign-in link',
+		submit: false,
+		fields: [ { name: 'link', type: 'copy', label: 'Link', value: 'L' } ],
+	};
+
+	test( 'has one button, Done, and nothing sends it', () => {
+		const submit = vi.fn();
+
+		open( flyout, SHOWN, { submit, strings: { done: 'Done' } } );
+
+		const buttons = dialog().querySelectorAll(
+			'.wp-flyout-prompt-actions button'
+		);
+
+		expect( buttons ).toHaveLength( 1 );
+		expect( buttons[ 0 ].textContent ).toBe( 'Done' );
+		expect(
+			dialog().querySelector( '.wp-flyout-prompt-submit' )
+		).toBeNull();
+
+		key( 'Enter', { metaKey: true } );
+		dialog()
+			.querySelector( 'form' )
+			.dispatchEvent( new Event( 'submit', { cancelable: true } ) );
+
+		expect( submit ).not.toHaveBeenCalled();
+	} );
+
+	test( 'Done closes it without asking, and focus goes back', () => {
+		open( flyout, SHOWN, { submit: vi.fn(), strings: { done: 'Done' } } );
+
+		dialog().querySelector( '.wp-flyout-prompt-cancel' ).click();
+
+		expect( dialog() ).toBeNull();
+		expect( document.activeElement ).toBe( opener );
+	} );
+
+	test( 'its button can be named', () => {
+		open( flyout, { ...SHOWN, cancel: 'Close' }, { submit: vi.fn() } );
+
+		expect(
+			dialog().querySelector( '.wp-flyout-prompt-cancel' ).textContent
+		).toBe( 'Close' );
 	} );
 } );

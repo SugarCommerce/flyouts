@@ -297,6 +297,30 @@ A row action (`wp-flyout-row-action`) may answer with a form in the same
 way, and both may answer with `updates`, a map of selector to markup to
 redraw inside the panel.
 
+An action can also answer with something it made for somebody to take
+away -- a link, a key -- in a form that only shows it: `'submit' => false`
+leaves one button, Done (or the form's `cancel`), which closes it, and a
+`copy` field is the value in a box that cannot be typed in, focused with
+its text selected, beside a Copy button. A `copy` field is never sent.
+Put a `confirm` on the menu item when making the thing is worth asking
+about first:
+
+```php
+'callback' => function ( $request ) {
+	$link = my_plugin_make_link( $request['id'] );
+
+	return [
+		'form' => [
+			'title'  => __( 'Sign-In Link', 'my-plugin' ),
+			'submit' => false,
+			'fields' => [
+				[ 'name' => 'link', 'type' => 'copy', 'label' => __( 'Link', 'my-plugin' ), 'value' => $link, 'description' => __( 'It works once.', 'my-plugin' ) ],
+			],
+		],
+	];
+},
+```
+
 ## Saving
 
 Save is live once something has changed, or from the start on a new record.

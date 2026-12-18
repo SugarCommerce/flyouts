@@ -22,6 +22,13 @@
  * `html` is a control the server drew -- one of the fields package's, such
  * as a file to choose -- given as markup; what is named in it is sent.
  *
+ * `copy` is something the action made for somebody to take away -- a link,
+ * a key -- in a box that cannot be typed in, selected when it has focus,
+ * with a Copy button. Not sent either.
+ *
+ * `submit: false` is a form that only shows something: no button sends
+ * it, and its one button, Done (or `cancel`), closes it.
+ *
  * It is a dialog in its own right. Focus goes to the first field and stays
  * inside; Escape and Cancel close it, asking first when something has been
  * typed; Command or Ctrl with Enter sends; and focus goes back to whatever
@@ -29,6 +36,7 @@
  */
 
 import { all, isShown, make, on } from '../lib/dom';
+import { copy } from '../manager/copy';
 
 let count = 0;
 
@@ -59,13 +67,79 @@ function explain( wrap, control, text, id ) {
 }
 
 /**
+ * Something to copy: a box that cannot be typed in, and a Copy button
+ * that says whether it worked. Where the clipboard says no, the text is
+ * selected for copying by hand.
+ *
+ * @param {Element} wrap    The field, its label in it.
+ * @param {string}  value   What to copy.
+ * @param {string}  id      An id for the box.
+ * @param {Object}  strings The sentences, translated.
+ * @return {Element} The box.
+ */
+function copyBox( wrap, value, id, strings ) {
+	const line = make( 'div', { class: 'wp-flyout-prompt-copy' } );
+	const box = make( 'input', {
+		type: 'text',
+		id,
+		readonly: '',
+		spellcheck: 'false',
+		autocomplete: 'off',
+		class: 'wp-flyout-prompt-control wp-flyout-prompt-copy-text',
+		'data-initial': value,
+	} );
+	const button = make(
+		'button',
+		{ type: 'button', class: 'button wp-flyout-prompt-copy-button' },
+		strings.copy || 'Copy'
+	);
+	const said = make( 'span', {
+		class: 'screen-reader-text',
+		role: 'status',
+	} );
+	let timer = 0;
+
+	box.value = value;
+	box.addEventListener( 'focus', () => box.select() );
+
+	button.addEventListener( 'click', () => {
+		copy( value ).then( ( copied ) => {
+			const text = copied
+				? strings.copied || 'Copied'
+				: strings.copyFailed || 'That could not be copied.';
+
+			said.textContent = text;
+			window.clearTimeout( timer );
+
+			if ( ! copied ) {
+				box.focus();
+				return;
+			}
+
+			button.textContent = text;
+			button.classList.add( 'is-copied' );
+			timer = window.setTimeout( () => {
+				button.textContent = strings.copy || 'Copy';
+				button.classList.remove( 'is-copied' );
+			}, 2000 );
+		} );
+	} );
+
+	line.append( box, button );
+	wrap.append( line, said );
+
+	return box;
+}
+
+/**
  * One field of the form.
  *
- * @param {Object} spec `name`, `label`, `type`, and what its type takes.
- * @param {string} id   An id for its control.
+ * @param {Object} spec      `name`, `label`, `type`, and what its type takes.
+ * @param {string} id        An id for its control.
+ * @param {Object} [strings] The sentences, translated.
  * @return {Element} The field.
  */
-export function field( spec, id ) {
+export function field( spec, id, strings = {} ) {
 	const wrap = make( 'div', { class: 'wp-flyout-prompt-field' } );
 	const value =
 		null === spec.value || undefined === spec.value
@@ -94,6 +168,14 @@ export function field( spec, id ) {
 	);
 
 	wrap.append( label );
+
+	if ( 'copy' === spec.type ) {
+		wrap.classList.add( 'wp-flyout-prompt-field--copy' );
+		control = copyBox( wrap, value, id, strings );
+		explain( wrap, control, spec.description, id );
+
+		return wrap;
+	}
 
 	if ( 'html' === spec.type ) {
 		// The server's own markup, as the panel it is in is.
@@ -247,18 +329,23 @@ export function open( flyout, form, options ) {
 	sheet.append( error, fields );
 
 	( form.fields || [] ).forEach( ( one, index ) =>
-		fields.append( field( one, id + '-field-' + index ) )
+		fields.append( field( one, id + '-field-' + index, strings ) )
 	);
 
+	// A form that only shows something has one button, and it closes.
+	const shows = false === form.submit;
 	const ask = make( 'div', { class: 'wp-flyout-prompt-ask', hidden: '' } );
 	const actions = make( 'div', { class: 'wp-flyout-prompt-actions' } );
 	const cancel = make(
 		'button',
 		{
 			type: 'button',
-			class: 'button button-link wp-flyout-prompt-cancel',
+			class: shows
+				? 'button button-primary wp-flyout-prompt-cancel'
+				: 'button button-link wp-flyout-prompt-cancel',
 		},
-		form.cancel || strings.cancel || 'Cancel'
+		form.cancel ||
+			( shows ? strings.done || 'Done' : strings.cancel || 'Cancel' )
 	);
 	const submit = make(
 		'button',
@@ -269,11 +356,23 @@ export function open( flyout, form, options ) {
 		form.submit || strings.send || 'Send'
 	);
 
-	actions.append( cancel, submit );
+	actions.append( cancel );
+
+	if ( ! shows ) {
+		actions.append( submit );
+	}
+
 	sheet.append( ask, actions );
 
-	const controls = () => all( 'input, textarea, select', fields );
-	const first = () => controls().find( isShown );
+	// What is sent: every control with a name. A box to copy from has none.
+	const controls = () =>
+		all( 'input, textarea, select', fields ).filter(
+			( control ) => '' !== control.name
+		);
+	// Where focus starts: the first box, a box to copy from included (its
+	// text selected, ready for Command or Ctrl and C).
+	const first = () =>
+		all( 'input, textarea, select', fields ).find( isShown );
 
 	const typed = () =>
 		controls().some(
@@ -414,7 +513,7 @@ export function open( flyout, form, options ) {
 		const values = {};
 		const empty = {};
 
-		if ( busy || ! ask.hidden ) {
+		if ( shows || busy || ! ask.hidden ) {
 			return;
 		}
 

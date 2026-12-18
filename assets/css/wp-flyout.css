@@ -4117,6 +4117,29 @@ a.wp-flyout-stack-title:where(:hover),
     outline: 0;
 }
 
+/* Something to copy: the box and its button on one line, the text in a
+   typewriter face so a link or a key reads character by character. */
+.wp-flyout-prompt-copy {
+    display: flex;
+    gap: 8px;
+}
+
+.wp-flyout-prompt .wp-flyout-prompt-copy-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: #f6f7f7;
+    font-family: Menlo, Consolas, monospace;
+    font-size: 12px;
+}
+
+.wp-flyout-prompt .wp-flyout-prompt-copy-button {
+    flex: 0 0 auto;
+    min-width: 76px;
+    min-height: 40px;
+    border-color: var(--wp-flyout-control-border);
+    border-radius: var(--wp-flyout-control-radius);
+}
+
 /* A file to choose, drawn by the fields package: its buttons clear of the
    box, and cornered as it is. */
 .wp-flyout-prompt .field-kit__media-actions,

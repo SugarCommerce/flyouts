@@ -168,9 +168,12 @@ function choose( event, item, flyout, config ) {
 		return;
 	}
 
+	// The item's own words on the button that does it, without the "…"
+	// that in a menu only says more is asked first: "Delete…" is Delete.
 	confirm( flyout, {
 		title: question,
-		accept: text( item ) || strings().confirm,
+		accept:
+			text( item ).replace( /\s*(…|\.\.\.)$/, '' ) || strings().confirm,
 		danger: item.classList.contains( 'is-danger' ),
 	} ).then( ( yes ) => {
 		if ( yes ) {

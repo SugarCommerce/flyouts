@@ -864,6 +864,29 @@ describe( 'actions', () => {
 		);
 	} );
 
+	test( 'a confirm button takes its item’s words without the “…”', async () => {
+		routes.answer( '/load', {
+			success: true,
+			html: drawn( {
+				menu: '<button type="button" class="wp-flyout-menu-item" data-action="link" data-confirm="Make one?">Make Link…</button><button type="button" class="wp-flyout-menu-item" data-action="old" data-confirm="Sure?">Tidy...</button>',
+			} ),
+		} );
+		const flyout = await open();
+		const items = flyout.querySelectorAll( '.wp-flyout-menu-item' );
+
+		items[ 0 ].click();
+		expect(
+			flyout.querySelector( '.wp-flyout-confirm-accept' ).textContent
+		).toBe( 'Make Link' );
+		flyout.querySelector( '.wp-flyout-confirm-cancel' ).click();
+		await flush( vi );
+
+		items[ 1 ].click();
+		expect(
+			flyout.querySelector( '.wp-flyout-confirm-accept' ).textContent
+		).toBe( 'Tidy' );
+	} );
+
 	test( 'a record drawn again opens on the tab it was on, another on its first', async () => {
 		const tabs =
 			'<a class="wp-flyout-tab active" data-tab="one">One</a><a class="wp-flyout-tab" data-tab="two">Two</a>' +

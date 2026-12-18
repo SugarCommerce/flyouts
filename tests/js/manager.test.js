@@ -759,6 +759,103 @@ describe( 'actions', () => {
 		expect( action ).toBe( 'remove_product' );
 	} );
 
+	test( 'focus stays where the pressed button stood once the list is drawn again', async () => {
+		const rows = ( ids ) =>
+			ids
+				.map(
+					( id ) =>
+						`<li><button type="button" class="wp-flyout-row-action" data-action="remove" data-id="${ id }">Remove ${ id }</button></li>`
+				)
+				.join( '' );
+
+		routes.answer( '/action', {
+			success: true,
+			updates: { '.rows': rows( [ 1, 3 ] ) },
+		} );
+		const flyout = await open();
+
+		flyout
+			.querySelector( 'form' )
+			.insertAdjacentHTML(
+				'beforeend',
+				`<ul class="rows">${ rows( [ 1, 2, 3 ] ) }</ul>`
+			);
+
+		const second = flyout.querySelectorAll( '.wp-flyout-row-action' )[ 1 ];
+
+		second.focus();
+		second.click();
+		await flush( vi );
+
+		// The row after it, now in its place.
+		expect( document.activeElement.textContent ).toBe( 'Remove 3' );
+
+		// The last one gone: the one before it.
+		routes.answer( '/action', {
+			success: true,
+			updates: { '.rows': rows( [ 1 ] ) },
+		} );
+		document.activeElement.click();
+		await flush( vi );
+
+		expect( document.activeElement.textContent ).toBe( 'Remove 1' );
+	} );
+
+	test( 'an action can name where focus goes', async () => {
+		routes.answer( '/action', {
+			success: true,
+			updates: {
+				'.rows':
+					'<li><a href="#a">A</a></li><li><a href="#b">B</a></li>',
+			},
+			focus: '.rows li:nth-child(2) a',
+		} );
+		const flyout = await open();
+
+		flyout
+			.querySelector( 'form' )
+			.insertAdjacentHTML(
+				'beforeend',
+				'<ul class="rows"><li><a href="#a">A</a></li></ul><button type="button" class="wp-flyout-row-action" data-action="more">More</button>'
+			);
+		flyout.querySelector( '.wp-flyout-row-action' ).click();
+		await flush( vi );
+
+		expect( document.activeElement.textContent ).toBe( 'B' );
+	} );
+
+	test( 'reload_on_close loads the page again once the panel closes, and not before', async () => {
+		routes.answer( '/action', { success: true, reload_on_close: true } );
+		const flyout = await open();
+
+		flyout
+			.querySelector( 'form' )
+			.insertAdjacentHTML(
+				'beforeend',
+				'<button type="button" class="wp-flyout-row-action" data-action="x">X</button>'
+			);
+		flyout.querySelector( '.wp-flyout-row-action' ).click();
+		await flush( vi );
+		flyout.querySelector( '.wp-flyout-row-action' ).click();
+		await flush( vi );
+		vi.advanceTimersByTime( 5000 );
+
+		expect( reload ).not.toHaveBeenCalled();
+
+		panel.close( flyout.id );
+		vi.advanceTimersByTime( 5000 );
+
+		expect( reload ).toHaveBeenCalledTimes( 1 );
+
+		// Another panel closing afterwards asks for nothing.
+		const other = await open( 8 );
+
+		panel.close( other.id );
+		vi.advanceTimersByTime( 5000 );
+
+		expect( reload ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	test( 'a native listener reads the response and the action from detail', async () => {
 		const native = vi.fn();
 

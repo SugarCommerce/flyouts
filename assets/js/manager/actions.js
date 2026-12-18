@@ -10,7 +10,7 @@
  */
 
 import { strings } from '../lib/config';
-import { all, replaceHtml } from '../lib/dom';
+import { all, one, replaceHtml } from '../lib/dom';
 import { emit } from '../lib/events';
 import { setButtonState, showAlert, toast } from '../lib/feedback';
 import { reload } from '../lib/page';
@@ -22,6 +22,113 @@ import { request, startFields } from './load';
 
 // How long a panel stays as it is under the toast before it is drawn again.
 export const CLOSE_AFTER = 900;
+
+// The panels whose page is loaded again once they close.
+const reloading = new WeakSet();
+
+/**
+ * Where a pressed row action stood: its action, and which of the panel's
+ * buttons doing that action it was.
+ *
+ * @param {Element}      flyout  The panel.
+ * @param {Element|null} pressed The button.
+ * @return {Object|null} `{ action, index }`; null for anything else.
+ */
+function placeOf( flyout, pressed ) {
+	const action =
+		pressed && pressed.classList.contains( 'wp-flyout-row-action' )
+			? pressed.getAttribute( 'data-action' )
+			: '';
+
+	if ( ! action ) {
+		return null;
+	}
+
+	return {
+		action,
+		index: sameAction( flyout, action ).indexOf( pressed ),
+	};
+}
+
+/**
+ * The panel's row action buttons doing one action.
+ *
+ * @param {Element} flyout The panel.
+ * @param {string}  action The action.
+ * @return {Element[]} In the order they stand.
+ */
+function sameAction( flyout, action ) {
+	return all( '.wp-flyout-row-action', flyout ).filter(
+		( button ) => button.getAttribute( 'data-action' ) === action
+	);
+}
+
+/**
+ * Put focus back once what was pressed has been drawn again.
+ *
+ * Where the answer names a place (`focus`, a selector in the panel), there.
+ * Otherwise only when the redraw took focus away with the button: onto the
+ * button doing the same action that now stands where it stood -- the next
+ * row's Remove once a row is removed -- or the last one, when it was the
+ * last.
+ *
+ * @param {Element}     flyout   The panel.
+ * @param {Object}      response The action's answer.
+ * @param {Object|null} place    Where the pressed button stood (placeOf()).
+ */
+function settleFocus( flyout, response, place ) {
+	const named = response.focus ? one( response.focus, flyout ) : null;
+
+	if ( named ) {
+		named.focus();
+		return;
+	}
+
+	const active = flyout.ownerDocument.activeElement;
+
+	if (
+		! place ||
+		( active &&
+			active !== flyout.ownerDocument.body &&
+			flyout.ownerDocument.contains( active ) )
+	) {
+		return;
+	}
+
+	const buttons = sameAction( flyout, place.action );
+	const target =
+		buttons[ Math.min( Math.max( place.index, 0 ), buttons.length - 1 ) ];
+
+	if ( target ) {
+		target.focus();
+	}
+}
+
+/**
+ * Load the page again once a panel closes, for an action that changed
+ * what the page behind it shows and needed no save to do it.
+ *
+ * @param {Element} flyout The panel.
+ */
+function reloadOnClose( flyout ) {
+	if ( reloading.has( flyout ) || ! flyout.id ) {
+		return;
+	}
+
+	const id = flyout.id;
+	const closed = ( event ) => {
+		if ( ! event.detail || event.detail.id !== id ) {
+			return;
+		}
+
+		document.removeEventListener( 'wpflyout:closed', closed );
+		reloading.delete( flyout );
+		reload();
+	};
+
+	reloading.add( flyout );
+	document.addEventListener( 'wpflyout:closed', closed );
+}
 
 /**
  * Say an action has run.
@@ -67,7 +174,7 @@ function send( flyout, config, body, busy, type ) {
 				return;
 			}
 
-			afterAction( flyout, config, response );
+			afterAction( flyout, config, response, busy );
 			ran( flyout, type, response, body.action_key );
 		} )
 		.catch( ( error ) => {
@@ -206,15 +313,20 @@ export function askFor( flyout, config, response, body, opener ) {
  * Show what an action did.
  *
  * A message, briefly. `updates` is a map of selector to markup, each
- * looked for inside this panel, so what changed is redrawn where it is;
- * `refresh_flyout` loads the whole panel again, and `reload` the page
- * behind it.
+ * looked for inside this panel, so what changed is redrawn where it is,
+ * and focus is not lost with the button that was pressed (settleFocus(),
+ * `focus` to name where it goes); `refresh_flyout` loads the whole panel
+ * again, `reload` the page behind it, and `reload_on_close` the page once
+ * the panel closes.
  *
- * @param {Element} flyout   The panel.
- * @param {Object}  config   The panel's.
- * @param {Object}  response The action's answer.
+ * @param {Element}      flyout    The panel.
+ * @param {Object}       config    The panel's.
+ * @param {Object}       response  The action's answer.
+ * @param {Element|null} [pressed] The button that ran it.
  */
-export function afterAction( flyout, config, response ) {
+export function afterAction( flyout, config, response, pressed = null ) {
+	const place = placeOf( flyout, pressed );
+
 	toast( flyout, response.message || strings().done );
 
 	Object.keys( response.updates || {} ).forEach( ( selector ) => {
@@ -222,6 +334,12 @@ export function afterAction( flyout, config, response ) {
 			replaceHtml( element, response.updates[ selector ] )
 		);
 	} );
+
+	settleFocus( flyout, response, place );
+
+	if ( true === response.reload_on_close ) {
+		reloadOnClose( flyout );
+	}
 
 	if ( true === response.reload ) {
 		// The record is not what it was, so there is nothing here left to

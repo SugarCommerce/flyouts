@@ -297,6 +297,15 @@ A row action (`wp-flyout-row-action`) may answer with a form in the same
 way, and both may answer with `updates`, a map of selector to markup to
 redraw inside the panel.
 
+Focus is not lost with a button the redraw replaced: it goes to the button
+doing the same action that now stands where the pressed one stood -- the
+next row's Remove once a row is removed -- or the last one, when it was the
+last. An answer's `focus`, a selector looked for in the panel, says where
+it goes instead (the first of the rows just shown, the search box once the
+list is empty). And `reload_on_close: true` loads the page behind again once
+the panel closes, for an action that changed what that page shows without a
+save -- a count in the list -- where `reload` would load it at once.
+
 An action can also answer with something it made for somebody to take
 away -- a link, a key -- in a form that only shows it: `'submit' => false`
 leaves one button, Done (or the form's `cancel`), which closes it, and a

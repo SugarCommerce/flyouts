@@ -3707,6 +3707,18 @@
 	overflow-wrap: normal;
 }
 
+/* A title that is a link is a way somewhere, as a link among the facts
+   is: underlined only when pointed at. */
+a.wp-flyout-stack-title,
+.wp-flyout-stack-title a {
+	text-decoration: none;
+}
+
+a.wp-flyout-stack-title:where(:hover),
+.wp-flyout-stack-title a:where(:hover) {
+	text-decoration: underline;
+}
+
 .wp-flyout-stack.is-muted .wp-flyout-stack-title {
     font-weight: 400;
     text-decoration: line-through;

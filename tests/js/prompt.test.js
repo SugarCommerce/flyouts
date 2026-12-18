@@ -646,7 +646,7 @@ describe( 'a form that only shows something', () => {
 	test( 'Done closes it without asking, and focus goes back', () => {
 		open( flyout, SHOWN, { submit: vi.fn(), strings: { done: 'Done' } } );
 
-		dialog().querySelector( '.wp-flyout-prompt-cancel' ).click();
+		dialog().querySelector( '.wp-flyout-prompt-done' ).click();
 
 		expect( dialog() ).toBeNull();
 		expect( document.activeElement ).toBe( opener );
@@ -656,7 +656,7 @@ describe( 'a form that only shows something', () => {
 		open( flyout, { ...SHOWN, cancel: 'Close' }, { submit: vi.fn() } );
 
 		expect(
-			dialog().querySelector( '.wp-flyout-prompt-cancel' ).textContent
+			dialog().querySelector( '.wp-flyout-prompt-done' ).textContent
 		).toBe( 'Close' );
 	} );
 } );

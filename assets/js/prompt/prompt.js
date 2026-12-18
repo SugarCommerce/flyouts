@@ -100,7 +100,13 @@ function copyBox( wrap, value, id, strings ) {
 	let timer = 0;
 
 	box.value = value;
-	box.addEventListener( 'focus', () => box.select() );
+
+	// All of it selected, and the start of it in view: a link reads by its
+	// address, not by the end of its token.
+	box.addEventListener( 'focus', () => {
+		box.select();
+		box.scrollLeft = 0;
+	} );
 
 	button.addEventListener( 'click', () => {
 		copy( value ).then( ( copied ) => {
@@ -341,7 +347,7 @@ export function open( flyout, form, options ) {
 		{
 			type: 'button',
 			class: shows
-				? 'button button-primary wp-flyout-prompt-cancel'
+				? 'button button-primary wp-flyout-prompt-done'
 				: 'button button-link wp-flyout-prompt-cancel',
 		},
 		form.cancel ||

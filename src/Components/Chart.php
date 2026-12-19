@@ -15,7 +15,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Flyouts\Components;
 
 use SugarCommerce\Flyouts\Renderable;
-use SugarCommerce\Text\Display\Sparkline;
+use SugarCommerce\Display\Sparkline;
 
 /**
  * A line with a fading fill under it: what a discount has earned since it

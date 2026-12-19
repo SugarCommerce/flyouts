@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Flyouts\Traits\Manager;
 
 use SugarCommerce\Flyouts\Flyout;
-use SugarCommerce\Text\Display\Color;
+use SugarCommerce\Display\Color;
 
 /**
  * Dressing a flyout's header: its title and subtitle, steps, tags and the

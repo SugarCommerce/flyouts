@@ -13,7 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Flyouts;
 
 use SugarCommerce\Flyouts\Utils\Icon;
-use SugarCommerce\Text\Display\Color;
+use SugarCommerce\Display\Color;
 
 /**
  * Who or what a panel is about, drawn in its header: a picture, and a few

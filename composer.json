@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/flyouts",
-  "description": "Slide-over panels for the WordPress admin: a record's fields, facts, money, activity and actions in a panel that loads and saves over REST, declared from one array.",
+  "description": "Slide-over edit panels for the WordPress admin.",
   "homepage": "https://github.com/SugarCommerce/flyouts",
   "type": "library",
   "license": "GPL-2.0-or-later",

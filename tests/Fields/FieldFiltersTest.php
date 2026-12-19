@@ -39,19 +39,19 @@ final class FieldFiltersTest extends TestCase {
 	 *
 	 * @return string
 	 */
-	private function render( array $field ): string {
+	private function render( array $field, string $flyout_id = 'panel' ): string {
 		$manager = new Manager( 'probe' );
 
 		$method = new \ReflectionMethod( $manager, 'render_fields' );
 
-		return (string) $method->invoke( $manager, [ 'thing' => $field ], (object) [ 'thing' => '' ] );
+		return (string) $method->invoke( $manager, [ 'thing' => $field ], (object) [ 'thing' => '' ], $flyout_id );
 	}
 
 	/**
 	 * The per-field filter reaches the control.
 	 */
 	public function test_a_field_filter_changes_the_control(): void {
-		$GLOBALS['fk_filters']['wp_flyout_render_field_probe_thing'][] = static function ( array $field ): array {
+		$GLOBALS['fk_filters']['wp_flyout_render_field_probe_panel_thing'][] = static function ( array $field ): array {
 			$field['placeholder'] = 'Changed by the filter';
 
 			return $field;
@@ -60,6 +60,24 @@ final class FieldFiltersTest extends TestCase {
 		$this->assertStringContainsString(
 			'Changed by the filter',
 			$this->render( [ 'type' => 'text', 'label' => 'Thing' ] )
+		);
+	}
+
+	/**
+	 * A field filter is the flyout's own: another flyout of the same manager
+	 * with a field of the same name is left alone. A product panel's `type`
+	 * filter once filled a blocklist panel's `type` with product types.
+	 */
+	public function test_a_field_filter_leaves_another_flyouts_field_of_that_name_alone(): void {
+		$GLOBALS['fk_filters']['wp_flyout_render_field_probe_panel_thing'][] = static function ( array $field ): array {
+			$field['placeholder'] = 'Changed by the filter';
+
+			return $field;
+		};
+
+		$this->assertStringNotContainsString(
+			'Changed by the filter',
+			$this->render( [ 'type' => 'text', 'label' => 'Thing' ], 'other' )
 		);
 	}
 
@@ -98,6 +116,26 @@ final class FieldFiltersTest extends TestCase {
 	/**
 	 * A field nobody filtered still renders.
 	 */
+	/**
+	 * A flyout drawn without its id named reads it from its configuration,
+	 * where registering it kept it: its field filters still run.
+	 */
+	public function test_a_registered_flyout_knows_its_own_id(): void {
+		$GLOBALS['fk_filters']['wp_flyout_render_field_probe_kept_thing'][] = static function ( array $field ): array {
+			$field['placeholder'] = 'Changed by the filter';
+
+			return $field;
+		};
+
+		$manager = new Manager( 'probe' );
+		$manager->register_flyout( 'kept', [ 'fields' => [ 'thing' => [ 'type' => 'text', 'label' => 'Thing' ] ] ] );
+
+		$this->assertStringContainsString(
+			'Changed by the filter',
+			$manager->build_flyout( (array) $manager->get_flyout( 'kept' ), (object) [ 'thing' => '' ] )->render()
+		);
+	}
+
 	public function test_an_unfiltered_field_is_untouched(): void {
 		$markup = $this->render( [ 'type' => 'text', 'label' => 'Thing', 'placeholder' => 'Original' ] );
 

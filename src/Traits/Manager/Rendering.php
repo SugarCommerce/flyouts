@@ -30,14 +30,21 @@ trait Rendering {
 	 * empty field the panel hides is left out, and a field in an aside
 	 * section goes in the side column.
 	 *
-	 * @param array<int|string, array<string, mixed>> $fields The fields' configuration.
-	 * @param mixed                                   $data   The record the `load` callback gave.
+	 * The per-field filter is named for the flyout as well as the field:
+	 * `wp_flyout_render_field_{prefix}_{flyout}_{field}`. Two flyouts of one
+	 * manager often share a field name -- `type`, `status` -- and a filter
+	 * named for the field alone changed both. The other two get the
+	 * flyout's id as their last argument.
+	 *
+	 * @param array<int|string, array<string, mixed>> $fields    The fields' configuration.
+	 * @param mixed                                   $data      The record the `load` callback gave.
+	 * @param string                                  $flyout_id The flyout's own id, as registered.
 	 *
 	 * @return string The fields' HTML.
 	 * @since 1.0.0
 	 */
-	private function render_fields( array $fields, $data ): string {
-		$fields = apply_filters( "wp_flyout_before_render_fields_{$this->prefix}", $fields, $data );
+	private function render_fields( array $fields, $data, string $flyout_id = '' ): string {
+		$fields = apply_filters( "wp_flyout_before_render_fields_{$this->prefix}", $fields, $data, $flyout_id );
 
 		/*
 		 * Everything that can change a field, before the set is built from
@@ -55,8 +62,8 @@ trait Rendering {
 		$normalized_fields = self::without_empty( $this->normalize_fields( $fields ), $data );
 
 		foreach ( $normalized_fields as $field_key => $field ) {
-			$field = apply_filters( "wp_flyout_render_field_{$this->prefix}", $field, $field_key, $data );
-			$field = apply_filters( "wp_flyout_render_field_{$this->prefix}_{$field_key}", $field, $data );
+			$field = apply_filters( "wp_flyout_render_field_{$this->prefix}", $field, $field_key, $data, $flyout_id );
+			$field = apply_filters( "wp_flyout_render_field_{$this->prefix}_{$flyout_id}_{$field_key}", $field, $data );
 
 			// Normalize AJAX fields (search URL, hydration).
 			$field = $this->normalize_ajax_fields( $field, $field_key, $data );

@@ -61,7 +61,7 @@ trait Records {
 			);
 		}
 
-		$html = self::draw( $manager, self::shown( $manager, $config, $request ), $data, $item_id );
+		$html = self::draw( $manager, self::shown( $manager, $config, $request ), $data, $item_id, (string) $request->get_param( 'flyout' ) );
 
 		if ( is_wp_error( $html ) ) {
 			return $html;
@@ -109,18 +109,19 @@ trait Records {
 	 * title, a badge or a menu may each be a function of the record, and one
 	 * that throws should be a message in the panel like any other.
 	 *
-	 * @param Manager              $manager The manager.
-	 * @param array<string, mixed> $shown   The flyout as it is drawn: in a
-	 *                                      panel, a view or a page.
-	 * @param mixed                $data    What `load` returned.
-	 * @param mixed                $item_id The record's id.
+	 * @param Manager              $manager   The manager.
+	 * @param array<string, mixed> $shown     The flyout as it is drawn: in a
+	 *                                        panel, a view or a page.
+	 * @param mixed                $data      What `load` returned.
+	 * @param mixed                $item_id   The record's id.
+	 * @param string               $flyout_id The flyout's id, as registered.
 	 *
 	 * @return string|WP_Error
 	 * @since 1.0.0
 	 */
-	private static function draw( Manager $manager, array $shown, $data, $item_id ) {
+	private static function draw( Manager $manager, array $shown, $data, $item_id, string $flyout_id ) {
 		return self::run(
-			static fn(): string => $manager->build_flyout( $shown, $data, $item_id )->render(),
+			static fn(): string => $manager->build_flyout( $shown, $data, $item_id, $flyout_id )->render(),
 			'render'
 		);
 	}
@@ -329,7 +330,7 @@ trait Records {
 		$next   = $manager->has_flyout( $next ) ? $next : $flyout_id;
 		$record = self::run( [ $manager, 'load_record' ], 'load', $next, $item_id );
 		$html   = is_object( $record ) && ! is_wp_error( $record )
-			? self::draw( $manager, $manager->inline_config( (array) $manager->get_flyout( $next ) ), $record, $item_id )
+			? self::draw( $manager, $manager->inline_config( (array) $manager->get_flyout( $next ) ), $record, $item_id, $next )
 			: '';
 
 		return [

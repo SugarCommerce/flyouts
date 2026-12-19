@@ -97,6 +97,10 @@ trait Registration {
 		// here, under names that are this panel's own.
 		$config['fields'] = Lookups::register_configs( $this->prefix . '-' . $id, (array) $config['fields'] );
 
+		// Its own id, kept with it: drawing it names the per-field filters
+		// by it, whoever asks for the drawing.
+		$config['flyout_id'] = $id;
+
 		// Store flyout configuration.
 		$this->flyouts[ $id ] = $config;
 

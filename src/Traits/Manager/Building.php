@@ -25,14 +25,22 @@ trait Building {
 	/**
 	 * Build flyout interface.
 	 *
-	 * @param array  $config Flyout configuration.
-	 * @param mixed  $data   Data for field population.
-	 * @param string $id     Record ID if editing.
+	 * @param array  $config    Flyout configuration.
+	 * @param mixed  $data      Data for field population.
+	 * @param string $id        Record ID if editing.
+	 * @param string $flyout_id The flyout's own id, as registered: it names
+	 *                          the per-field filters, so one flyout's filter
+	 *                          never reaches a field of the same name in
+	 *                          another. Read from the configuration (kept
+	 *                          there at registration) when not given.
 	 *
 	 * @return Flyout Configured flyout instance.
 	 * @since 1.0.0
 	 */
-	public function build_flyout( array $config, $data, $id = null ): Flyout {
+	public function build_flyout( array $config, $data, $id = null, string $flyout_id = '' ): Flyout {
+		// The id it was registered under, when the caller did not say.
+		$flyout_id = '' !== $flyout_id ? $flyout_id : (string) ( $config['flyout_id'] ?? '' );
+
 		$flyout_instance_id = $config['id'] ?? uniqid() . '_' . ( $id ?: 'new' );
 		$flyout             = new Flyout( $flyout_instance_id );
 
@@ -103,9 +111,9 @@ trait Building {
 		$flyout = apply_filters( "wp_flyout_build_flyout_{$this->prefix}", $flyout, $config, $data );
 
 		if ( ! empty( $config['tabs'] ) ) {
-			$this->build_tab_interface( $flyout, $config['tabs'], $config['fields'], $data );
+			$this->build_tab_interface( $flyout, $config['tabs'], $config['fields'], $data, $flyout_id );
 		} else {
-			$content = $this->render_fields( $config['fields'], $data );
+			$content = $this->render_fields( $config['fields'], $data, $flyout_id );
 			$flyout->add_content( '', $content );
 		}
 
@@ -136,15 +144,16 @@ trait Building {
 	/**
 	 * Build tab interface for flyout.
 	 *
-	 * @param Flyout $flyout Flyout instance.
-	 * @param array  $tabs   Tab configurations.
-	 * @param array  $fields All field configurations.
-	 * @param mixed  $data   Data for field population.
+	 * @param Flyout $flyout    Flyout instance.
+	 * @param array  $tabs      Tab configurations.
+	 * @param array  $fields    All field configurations.
+	 * @param mixed  $data      Data for field population.
+	 * @param string $flyout_id The flyout's own id.
 	 *
 	 * @return void
 	 * @since 1.0.0
 	 */
-	private function build_tab_interface( Flyout $flyout, array $tabs, array $fields, $data ): void {
+	private function build_tab_interface( Flyout $flyout, array $tabs, array $fields, $data, string $flyout_id = '' ): void {
 		$fields_by_tab = [];
 		foreach ( $fields as $key => $field ) {
 			$tab = $field['tab'] ?? 'default';
@@ -161,7 +170,7 @@ trait Building {
 			$flyout->add_tab( $tab_id, $tab_config['label'], $is_first, ! empty( $tab_config['form'] ), (string) ( $tab_config['icon'] ?? '' ), 'cards' === ( $tab_config['layout'] ?? '' ) );
 
 			$tab_fields = $fields_by_tab[ $tab_id ] ?? [];
-			$content    = $this->render_fields( $tab_fields, $data );
+			$content    = $this->render_fields( $tab_fields, $data, $flyout_id );
 			$flyout->set_tab_content( $tab_id, $content );
 		}
 	}

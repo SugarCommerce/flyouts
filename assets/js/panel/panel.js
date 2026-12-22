@@ -202,10 +202,20 @@ const panel = {
 		if ( ! target ) {
 			const body = one( '.wp-flyout-body', flyout );
 
-			target = body
-				? all( 'input, select, textarea', body ).find( isUsable ) ||
-					null
-				: null;
+			const usable = body
+				? all( 'input, select, textarea', body ).filter( isUsable )
+				: [];
+
+			// Of a choice, the one that is chosen, as the Tab key has it.
+			target =
+				usable.find(
+					( each ) =>
+						each.checked &&
+						'radio' === each.type &&
+						each.name === usable[ 0 ].name
+				) ||
+				usable[ 0 ] ||
+				null;
 		}
 
 		( target || flyout ).focus();

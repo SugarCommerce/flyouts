@@ -114,6 +114,16 @@ describe( 'open()', () => {
 		expect( document.activeElement ).toBe( flyout() );
 	} );
 
+	test( 'a choice of several takes focus on the one that is chosen', () => {
+		document.getElementById( 'tab-one' ).innerHTML =
+			'<input type="radio" name="often" value="once"><input type="radio" name="often" value="weekly" checked>';
+
+		panel.open( 'p' );
+		vi.advanceTimersByTime( 350 );
+
+		expect( document.activeElement.value ).toBe( 'weekly' );
+	} );
+
 	test( 'a selector to focus wins, if it can take it', () => {
 		panel.open( 'p', { focus: '.wp-flyout-save' } );
 		vi.advanceTimersByTime( 350 );

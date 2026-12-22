@@ -62,6 +62,8 @@ const styles = [
 		'wp-admin/css/common.css',
 		'wp-admin/css/forms.css',
 	].map( ( file ) => join( wordpress(), file ) ),
+	join( pkg, 'vendor/sugarcommerce/fields/assets/css/field-kit.css' ),
+	join( pkg, 'vendor/sugarcommerce/fields/assets/css/fields-controls.css' ),
 	join( pkg, 'assets/css/wp-flyout.css' ),
 ].map( ( file ) => `<style>${ readFileSync( file, 'utf8' ) }</style>` );
 
@@ -221,3 +223,50 @@ test( 'another trigger puts its own record in the panel', async ( {
 	await expect( dialog.getByLabel( 'Name' ) ).toHaveValue( 'Grace Hopper' );
 	await expect( browser.getByRole( 'dialog' ) ).toHaveCount( 1 );
 } );
+
+for ( const [ field, unit ] of [
+	[ 'wait', 'select' ],
+	[ 'depth', '.field-kit__dimension-unit--fixed' ],
+] ) {
+	test( `a number and its unit are one box: ${ field }`, async ( {
+		page: browser,
+	} ) => {
+		const panel = await open( browser );
+		const box = panel.locator( '.field-kit__dimension', {
+			has: browser.locator( `[name^="${ field }["]` ),
+		} );
+		const edges = ( part ) =>
+			part.evaluate( ( el ) => {
+				const style = window.getComputedStyle( el );
+
+				return {
+					top: style.borderTopWidth,
+					start: style.borderInlineStartWidth,
+					end: style.borderInlineEndWidth,
+					round: style.borderStartEndRadius,
+					shadow: style.boxShadow,
+				};
+			} );
+		const bare = { top: '0px', end: '0px', round: '0px', shadow: 'none' };
+		const number = box.locator( 'input[type="number"]' );
+
+		// One edge, around both; and one line, between them.
+		expect( await edges( box ) ).toMatchObject( {
+			top: '1px',
+			start: '1px',
+			end: '1px',
+		} );
+		expect( await edges( number ) ).toEqual( { ...bare, start: '0px' } );
+		expect( await edges( box.locator( unit ) ) ).toEqual( {
+			...bare,
+			start: '1px',
+		} );
+
+		// And one ring, around both, whichever is being typed in.
+		await number.focus();
+		expect( ( await edges( number ) ).shadow ).toBe( 'none' );
+		await expect
+			.poll( async () => ( await edges( box ) ).shadow )
+			.toContain( '3px' );
+	} );
+}

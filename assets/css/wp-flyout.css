@@ -1989,6 +1989,7 @@
  * are in: the number takes the room and the unit takes what it needs.
  */
 .wp-flyout-body .field-kit__amount,
+.wp-flyout-body .field-kit__dimension,
 .wp-flyout-body .field-kit__money {
     display: flex;
     box-sizing: border-box;
@@ -1997,13 +1998,15 @@
 }
 
 .wp-flyout-body .field-kit__amount .field-kit__amount-value,
+.wp-flyout-body .field-kit__dimension .field-kit__dimension-value,
 .wp-flyout-body .field-kit__money .field-kit__money-value {
     flex: 1 1 auto;
     width: auto;
     min-width: 0;
 }
 
-.wp-flyout-body .field-kit__amount .field-kit__amount-unit {
+.wp-flyout-body .field-kit__amount .field-kit__amount-unit,
+.wp-flyout-body .field-kit__dimension .field-kit__dimension-unit {
     flex: 0 0 auto;
     width: auto;
     min-width: 68px;
@@ -2015,6 +2018,7 @@
  * where they meet, and one focus ring whichever half is being typed in.
  */
 .wp-flyout-body .field-kit__amount,
+.wp-flyout-body .field-kit__dimension,
 .wp-flyout-body .field-kit__money {
     border: 1px solid var(--wp-flyout-control-border);
     border-radius: var(--wp-flyout-control-radius);
@@ -2024,11 +2028,13 @@
 }
 
 .wp-flyout-body .field-kit__amount:hover,
+.wp-flyout-body .field-kit__dimension:hover,
 .wp-flyout-body .field-kit__money:hover {
     border-color: #a3a7ad;
 }
 
 .wp-flyout-body .field-kit__amount:focus-within,
+.wp-flyout-body .field-kit__dimension:focus-within,
 .wp-flyout-body .field-kit__money:focus-within {
     border-color: var(--wp-flyout-primary);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--wp-flyout-primary) 22%, transparent);
@@ -2036,9 +2042,13 @@
 
 .wp-flyout-body .field-kit__amount input[type="number"].field-kit__amount-value,
 .wp-flyout-body .field-kit__amount select.field-kit__amount-unit,
+.wp-flyout-body .field-kit__dimension input[type="number"].field-kit__dimension-value,
+.wp-flyout-body .field-kit__dimension select.field-kit__dimension-unit,
 .wp-flyout-body .field-kit__money input.field-kit__money-value,
 .wp-flyout-body .field-kit__amount input[type="number"].field-kit__amount-value:focus,
 .wp-flyout-body .field-kit__amount select.field-kit__amount-unit:focus,
+.wp-flyout-body .field-kit__dimension input[type="number"].field-kit__dimension-value:focus,
+.wp-flyout-body .field-kit__dimension select.field-kit__dimension-unit:focus,
 .wp-flyout-body .field-kit__money input.field-kit__money-value:focus {
     min-height: 36px;
     margin: 0;
@@ -2049,8 +2059,21 @@
     outline: 0;
 }
 
-.wp-flyout-body .field-kit__amount select.field-kit__amount-unit {
+.wp-flyout-body .field-kit__amount select.field-kit__amount-unit,
+.wp-flyout-body .field-kit__dimension select.field-kit__dimension-unit {
     border-inline-start: 1px solid var(--wp-flyout-card-border);
+    color: var(--wp-flyout-text-muted);
+}
+
+/* The only unit there is, said and not chosen. */
+.wp-flyout-body .field-kit__dimension .field-kit__dimension-unit--fixed {
+    min-width: 0;
+    margin: 0;
+    padding-inline: 12px;
+    border: 0;
+    border-inline-start: 1px solid var(--wp-flyout-card-border);
+    border-radius: 0;
+    background: transparent;
     color: var(--wp-flyout-text-muted);
 }
 

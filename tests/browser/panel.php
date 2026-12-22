@@ -49,6 +49,19 @@ $manager->register_flyout(
 				'type'  => 'textarea',
 				'label' => 'Notes',
 			],
+			'wait'  => [
+				'type'  => 'dimension',
+				'label' => 'Wait',
+				'units' => [
+					'minute' => 'Minutes',
+					'hour'   => 'Hours',
+				],
+			],
+			'depth' => [
+				'type'  => 'dimension',
+				'label' => 'Depth',
+				'units' => [ 'cm' ],
+			],
 		],
 		'load'   => static fn( $id ) => $records[ (int) $id ] ?? false,
 		'save'   => static fn( $id, array $data ) => true,

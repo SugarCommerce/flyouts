@@ -660,3 +660,30 @@ describe( 'a form that only shows something', () => {
 		).toBe( 'Close' );
 	} );
 } );
+
+describe( 'a date with its time', () => {
+	const drawnAs = ( kind ) => {
+		open(
+			flyout,
+			{
+				title: 'Move',
+				fields: [ { name: 'at', type: kind, label: 'When' } ],
+			},
+			{ submit: vi.fn() }
+		);
+
+		return flyout.querySelector( '[name="at"]' ).getAttribute( 'type' );
+	};
+
+	test( 'is the browser’s own box for one', () => {
+		expect( drawnAs( 'datetime' ) ).toBe( 'datetime-local' );
+	} );
+
+	test( 'and a time on its own is too', () => {
+		expect( drawnAs( 'time' ) ).toBe( 'time' );
+	} );
+
+	test( 'with anything unknown a line of text', () => {
+		expect( drawnAs( 'colour' ) ).toBe( 'text' );
+	} );
+} );

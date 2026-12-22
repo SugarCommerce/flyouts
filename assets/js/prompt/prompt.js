@@ -40,6 +40,18 @@ import { copy } from '../manager/copy';
 
 let count = 0;
 
+/**
+ * The browser's own controls a field can ask for, by what it calls them;
+ * anything else is a line of text. `datetime` is the fields package's name.
+ */
+const INPUTS = {
+	email: 'email',
+	date: 'date',
+	datetime: 'datetime-local',
+	time: 'time',
+	number: 'number',
+};
+
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
 	'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -213,13 +225,7 @@ export function field( spec, id, strings = {} ) {
 			)
 		);
 	} else {
-		// The browser's own control for an address, a day or a number; a
-		// line of text for anything else.
-		control = make( 'input', {
-			type: [ 'email', 'date', 'number' ].includes( spec.type )
-				? spec.type
-				: 'text',
-		} );
+		control = make( 'input', { type: INPUTS[ spec.type ] || 'text' } );
 
 		[ 'min', 'max', 'step' ].forEach( ( name ) => {
 			if (

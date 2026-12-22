@@ -24,6 +24,7 @@ const OWN = [
 	'flyoutSize',
 	'flyoutHeader',
 	'flyoutSteps',
+	'flyoutMenu',
 ];
 
 // Counts loads, so an answer that arrives after a newer question was
@@ -86,6 +87,8 @@ export function extractConfig( trigger ) {
  * @param {Object}  [options]       How it opens.
  * @param {boolean} [options.force] Replace what is open without asking.
  * @param {string}  [options.focus] A selector to focus once it is open.
+ * @param {string}  [options.menu]  The action of the header menu's item to
+ *                                  press once it is open.
  */
 export function request( config, options = {} ) {
 	const open = current();
@@ -434,4 +437,27 @@ export function displayFlyout( html, config, options = {} ) {
 	// After the fields package, so what it does to a field while setting it
 	// up is part of how the form started and not a change to it.
 	watch( flyout );
+
+	pressMenuItem( flyout, options.menu );
+}
+
+/**
+ * Press one of the header menu's items, as somebody would: it asks first
+ * if it asks, and one the menu does not offer is not there to press.
+ *
+ * @param {Element} flyout   The panel.
+ * @param {string}  [action] The item's action.
+ */
+function pressMenuItem( flyout, action ) {
+	if ( ! action ) {
+		return;
+	}
+
+	const item = all( '.wp-flyout-menu-item', flyout ).find(
+		( offered ) => offered.getAttribute( 'data-action' ) === action
+	);
+
+	if ( item ) {
+		item.click();
+	}
 }

@@ -88,7 +88,12 @@ function saveKey( event ) {
 export function init() {
 	on( document, 'click', '.wp-flyout-trigger', ( event, trigger ) => {
 		event.preventDefault();
-		request( extractConfig( trigger ) );
+
+		// With one of its menu's items pressed, for a link that says so
+		// (`data-flyout-menu`): this time only, not when it is drawn again.
+		request( extractConfig( trigger ), {
+			menu: trigger.getAttribute( 'data-flyout-menu' ) || '',
+		} );
 	} );
 
 	document.addEventListener( 'wpflyout:closing', guardClosing );

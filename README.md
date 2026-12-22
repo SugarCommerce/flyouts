@@ -257,6 +257,22 @@ endpoint builds the menu for the record it is asked about, and an action
 that menu does not offer is refused. An item's `capability` defaults to the
 flyout's; an item the current user may not use is left off their menu.
 
+### A link straight to one of its items
+
+A link to the panel can press one of the menu's items once the record is in,
+for a list whose row offers what the menu does -- "Move", which asks for a
+time:
+
+```php
+$manager->link( 'booking', __( 'Move', 'my-plugin' ), [
+	'id'          => $id,
+	'flyout-menu' => 'move_booking', // the item's `action`
+] );
+```
+
+It is pressed as somebody would press it: `confirm` is asked, a `form` is
+shown, and an item this record's menu does not offer is not pressed at all.
+
 ### An action that needs something typed first
 
 An action answers its first request with a `form` instead of doing anything,

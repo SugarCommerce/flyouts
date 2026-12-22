@@ -967,6 +967,57 @@ describe( 'actions', () => {
 		expect( reload ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	test( 'a trigger that names a menu item presses it once the record is in, and only then', async () => {
+		routes.answer( '/action', ( body ) =>
+			body.fields
+				? { success: true, refresh_flyout: true }
+				: { success: true, form: { title: 'Move', fields: [] } }
+		);
+		routes.answer( '/load', {
+			success: true,
+			html: drawn( {
+				menu: '<button type="button" class="wp-flyout-menu-item" data-action="other">Other</button><button type="button" class="wp-flyout-menu-item" data-action="move">Move…</button>',
+			} ),
+		} );
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			trigger( 7, 'data-flyout-menu="move"' )
+		);
+		document.querySelector( '[data-flyout-menu]' ).click();
+		await flush( vi );
+
+		const asked = () =>
+			routes.calls
+				.filter( ( call ) => call.body.action_key )
+				.map( ( call ) => call.body.action_key );
+		const prompt = () => document.querySelector( '.wp-flyout-prompt' );
+
+		expect( asked() ).toEqual( [ 'move' ] );
+		expect( prompt() ).not.toBeNull();
+
+		// Drawn again by what it did: read, and not asked a second time.
+		prompt()
+			.querySelector( 'form' )
+			.dispatchEvent( new Event( 'submit', { cancelable: true } ) );
+		await flush( vi );
+		await flush( vi );
+
+		expect( asked() ).toEqual( [ 'move', 'move' ] );
+		expect( prompt() ).toBeNull();
+	} );
+
+	test( 'a trigger that names an item the menu does not have only opens the record', async () => {
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			trigger( 7, 'data-flyout-menu="gone"' )
+		);
+		document.querySelector( '[data-flyout-menu]' ).click();
+		await flush( vi );
+
+		expect( panel.active ).toEqual( [ 'wp-flyout-order-7' ] );
+		expect( routes.calls ).toHaveLength( 1 );
+	} );
+
 	test( 'a menu item that confirms asks in red, and runs on yes', async () => {
 		routes.answer( '/action', { success: true, message: 'Refunded.' } );
 		routes.answer( '/load', {

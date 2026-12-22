@@ -4140,10 +4140,15 @@ a.wp-flyout-stack-title:where(:hover),
     padding: 8px 12px;
     border: 1px solid var(--wp-flyout-control-border);
     border-radius: var(--wp-flyout-control-radius);
-    background: #fff;
+    background-color: #fff;
     font-size: 14px;
     line-height: 1.5;
     color: var(--wp-flyout-text);
+}
+
+/* Room for the arrow core draws, as a drop-down in the panel has. */
+.wp-flyout-prompt select.wp-flyout-prompt-control {
+    padding-inline-end: 28px;
 }
 
 .wp-flyout-prompt textarea.wp-flyout-prompt-control {

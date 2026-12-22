@@ -3,7 +3,8 @@
  * the record in it and focus inside; Tab and Shift+Tab stay in it;
  * Escape and the close button close it and hand focus back to the
  * trigger; a changed form asks before Escape throws the change away; and
- * a second trigger puts its own record in the panel. The triggers, the
+ * a second trigger puts its own record in the panel. A drop-down in a
+ * dialog over a panel keeps its arrow. The triggers, the
  * panels and the settings are drawn by the package (panel.php), the
  * script is the build, and the load route is answered here.
  *
@@ -270,3 +271,20 @@ for ( const [ field, unit ] of [
 			.toContain( '3px' );
 	} );
 }
+
+test( 'a drop-down in a dialog keeps its arrow, with room for it', async ( {
+	page: browser,
+} ) => {
+	await browser.setContent(
+		page.replace(
+			'<h1>Customers</h1>',
+			`<div class="wp-flyout-prompt"><select class="wp-flyout-prompt-control"><option>The Studio</option></select></div>`
+		)
+	);
+
+	const select = browser.locator( 'select.wp-flyout-prompt-control' );
+
+	await expect( select ).toHaveCSS( 'background-image', /svg/ );
+	await expect( select ).toHaveCSS( 'background-repeat', 'no-repeat' );
+	await expect( select ).toHaveCSS( 'padding-right', '28px' );
+} );

@@ -2918,12 +2918,23 @@
 
 /* What was wrong, beside what was wrong --------------------------------- */
 
-.wp-flyout-field-error {
+.wp-flyout-field-error,
+.widefat td .wp-flyout-field-error {
     margin: 6px 0 0;
     font-size: 12.5px;
     font-weight: 500;
     line-height: 1.5;
     color: #b32d2e;
+}
+
+/* In a row of a table, its boxes stay in line and the message hangs below. */
+.wp-flyout-body .field-kit__repeater-table tr:has(.wp-flyout-field-error) > td {
+    vertical-align: top;
+}
+
+.wp-flyout-body .field-kit__repeater-table tr:has(.wp-flyout-field-error) > .field-kit__repeater-actions > * {
+    position: relative;
+    inset-block-start: 5px;
 }
 
 .wp-flyout-field.wp-flyout-has-error:focus {

@@ -191,6 +191,7 @@ trait Scripts {
 			'deleteTitle'   => __( 'Are you sure you want to delete this item?', 'sugarcommerce' ),
 			'deleteConfirm' => __( 'Delete', 'sugarcommerce' ),
 			'cancel'        => __( 'Cancel', 'sugarcommerce' ),
+			'back'          => __( 'Go Back', 'sugarcommerce' ),
 			'confirm'       => __( 'Continue', 'sugarcommerce' ),
 			'close'         => __( 'Close', 'sugarcommerce' ),
 			'previous'      => __( 'Previous', 'sugarcommerce' ),

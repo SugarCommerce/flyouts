@@ -1018,6 +1018,24 @@ describe( 'actions', () => {
 		expect( routes.calls ).toHaveLength( 1 );
 	} );
 
+	test( 'a menu item that is itself a Cancel is left with Go Back, and not a second Cancel', async () => {
+		routes.answer( '/load', {
+			success: true,
+			html: drawn( {
+				menu: '<button type="button" class="wp-flyout-menu-item" data-action="cancel" data-confirm="Sure?">Cancel Booking…</button><button type="button" class="wp-flyout-menu-item" data-action="trash" data-confirm="Sure?">Trash</button>',
+			} ),
+		} );
+		const flyout = await open();
+		const no = () =>
+			flyout.querySelector( '.wp-flyout-confirm-cancel' ).textContent;
+		const items = flyout.querySelectorAll( '.wp-flyout-menu-item' );
+
+		items[ 0 ].click();
+		expect( no() ).toBe( 'Go Back' );
+		items[ 1 ].click();
+		expect( no() ).toBe( 'Cancel' );
+	} );
+
 	test( 'a menu item that confirms asks in red, and runs on yes', async () => {
 		routes.answer( '/action', { success: true, message: 'Refunded.' } );
 		routes.answer( '/load', {

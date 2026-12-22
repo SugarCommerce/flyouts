@@ -57,6 +57,7 @@ const ENGLISH = {
 	deleteTitle: 'Are you sure you want to delete this item?',
 	deleteConfirm: 'Delete',
 	cancel: 'Cancel',
+	back: 'Go Back',
 	confirm: 'Continue',
 	send: 'Send',
 	promptDiscard: 'Discard what you have written?',

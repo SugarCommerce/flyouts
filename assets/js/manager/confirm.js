@@ -12,6 +12,22 @@ import { make } from '../lib/dom';
 import { stash } from '../lib/store';
 
 /**
+ * The word for no. An action that is itself a Cancel -- a booking's, an
+ * order's -- is left with "Go Back": two buttons both saying Cancel do not
+ * say which is which.
+ *
+ * @param {string|undefined} accept The word for yes.
+ * @param {Object}           words  The panels' words: `cancel` and `back`.
+ * @return {string|undefined} The word.
+ */
+function wayOut( accept, words ) {
+	const yes = String( accept || '' ).toLowerCase();
+	const no = String( words.cancel || '' ).toLowerCase();
+
+	return ( no && yes.startsWith( no ) && words.back ) || words.cancel;
+}
+
+/**
  * Ask a question in the panel.
  *
  * Focus goes to the answer that loses nothing, Escape gives that answer,
@@ -70,7 +86,7 @@ export function confirm( flyout, options ) {
 		const no = make(
 			'button',
 			{ type: 'button', class: 'button wp-flyout-confirm-cancel' },
-			options.cancel || strings().cancel
+			options.cancel || wayOut( options.accept, strings() )
 		);
 
 		// Destructive is the fields package's treatment, which is core's: a

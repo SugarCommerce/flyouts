@@ -15,6 +15,8 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Flyouts;
 
+use SugarCommerce\Fields\Assets as FieldAssets;
+use SugarCommerce\Fields\Utils\Runtime as FieldsRuntime;
 use SugarCommerce\Flyouts\Utils\Runtime;
 use SugarCommerce\Plugin\Assets as Files;
 
@@ -136,11 +138,15 @@ class Assets {
 	 * @since 1.0.0
 	 */
 	public static function register_assets(): void {
-		// Register core CSS (single consolidated file)
+		// Core CSS (single consolidated file), after the fields package's
+		// wherever a panel is: it restyles the kit's labels and controls in
+		// rules of the same weight, so the last to load wins.
+		( new FieldAssets() )->register();
+
 		wp_register_style(
 			Runtime::handle(),
 			self::url( self::$core_style ),
-			[ 'dashicons' ],
+			[ 'dashicons', FieldsRuntime::handle() ],
 			self::version( self::$core_style )
 		);
 		self::$last_handles['style'] = Runtime::handle();

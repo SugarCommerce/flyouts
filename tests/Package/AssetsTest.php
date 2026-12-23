@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Flyouts\Tests\Package;
 
+use SugarCommerce\Fields\Utils\Runtime as FieldsRuntime;
 use SugarCommerce\Flyouts\Assets;
+use SugarCommerce\Flyouts\Utils\Runtime;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,5 +45,19 @@ final class AssetsTest extends TestCase {
 		foreach ( $found[1] as $relative ) {
 			$this->assertFileExists( dirname( __DIR__, 2 ) . '/assets/' . $relative );
 		}
+	}
+
+	/**
+	 * The panel's stylesheet loads after the fields package's, on every
+	 * screen: it restyles the kit's labels and controls in rules of the same
+	 * weight, so the one that loads last wins. A panel opened from a list
+	 * loaded it first, and its labels came out as the kit's.
+	 */
+	public function test_the_panels_stylesheet_loads_after_the_fields(): void {
+		$GLOBALS['flyouts_test_styles'] = [];
+
+		Assets::register_assets();
+
+		$this->assertContains( FieldsRuntime::handle(), $GLOBALS['flyouts_test_styles'][ Runtime::handle() ] );
 	}
 }

@@ -329,6 +329,8 @@ if ( ! function_exists( 'wp_set_script_translations' ) ) {
 
 if ( ! function_exists( 'wp_register_style' ) ) {
 	function wp_register_style( $handle, $src = '', $deps = [], $ver = false, $media = 'all' ) {
+		$GLOBALS['flyouts_test_styles'][ $handle ] = $deps;
+
 		return true;
 	}
 }

@@ -4454,6 +4454,12 @@ a.wp-flyout-stack-title:where(:hover),
     text-overflow: ellipsis;
 }
 
+/* A name over a note wraps: neither is the table's one line, so neither got
+   its ellipsis, and on a phone both were cut off mid-word. */
+.wp-flyout-section .wp-flyout-records .wp-flyout-stack:not(.wp-flyout-stack--truncate) {
+    white-space: normal;
+}
+
 .wp-flyout-section .wp-flyout-data-table td.wp-flyout-col-quiet {
     color: var(--wp-flyout-text-muted);
 }

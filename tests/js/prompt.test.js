@@ -374,6 +374,21 @@ describe( 'leaving', () => {
 		expect( dialog() ).toBeNull();
 	} );
 
+	test( 'with what was already written in it, it asks though nothing was typed since', () => {
+		const filled = {
+			fields: [ { name: 'subject', type: 'text', value: 'Hello' } ],
+		};
+
+		open( flyout, { ...filled, written: true }, { submit: vi.fn() } );
+		key( 'Escape' );
+		expect( dialog() ).not.toBeNull();
+
+		close( flyout );
+		open( flyout, filled, { submit: vi.fn() } );
+		key( 'Escape' );
+		expect( dialog() ).toBeNull();
+	} );
+
 	test( 'with something typed, it asks; Keep Writing keeps it, Discard drops it', () => {
 		const submit = vi.fn( () => Promise.resolve( { success: true } ) );
 

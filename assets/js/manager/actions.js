@@ -281,7 +281,8 @@ export function runRowAction( flyout, config, button ) {
  * does nothing. The form is shown over the panel, and what is typed into
  * it goes back to the same action as `fields`. So the server decides what
  * to ask and with what already filled in, and a request made without the
- * form is as harmless as one made with an empty one.
+ * form is as harmless as one made with an empty one. An answer to the form
+ * with a `form` of its own opens that one next.
  *
  * @param {Element} flyout   The panel.
  * @param {Object}  config   The panel's.
@@ -302,6 +303,7 @@ export function askFor( flyout, config, response, body, opener ) {
 		submit: ( fields ) => api( '/action', { ...body, fields } ),
 		done: ( answer ) => {
 			afterAction( flyout, config, answer );
+			askFor( flyout, config, answer, body, opener );
 			ran( flyout, 'wpflyout:prompt-action', answer, body.action_key );
 		},
 	} );

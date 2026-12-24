@@ -323,6 +323,11 @@ list is empty). And `reload_on_close: true` loads the page behind again once
 the panel closes, for an action that changed what that page shows without a
 save -- a count in the list -- where `reload` would load it at once.
 
+What answers the form can be another `form`: the next question, or the same
+one again after a test was sent, filled in with what came in `fields`. Put
+`'written' => true` on that one, so that closing it asks before the reader's
+own words are thrown away. Its `message` is shown as ever.
+
 An action can also answer with something it made for somebody to take
 away -- a link, a key -- in a form that only shows it: `'submit' => false`
 leaves one button, Done (or the form's `cancel`), which closes it, and a

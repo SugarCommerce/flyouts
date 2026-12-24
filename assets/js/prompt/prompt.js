@@ -29,6 +29,10 @@
  * `submit: false` is a form that only shows something: no button sends
  * it, and its one button, Done (or `cancel`), closes it.
  *
+ * An action may answer what was sent with another `form`: the next step, or
+ * the same one filled in again after a test. `written: true` says what is in
+ * it is the reader's own words, asked about before they are thrown away.
+ *
  * It is a dialog in its own right. Focus goes to the first field and stays
  * inside; Escape and Cancel close it, asking first when something has been
  * typed; Command or Ctrl with Enter sends; and focus goes back to whatever
@@ -386,11 +390,14 @@ export function open( flyout, form, options ) {
 	const first = () =>
 		all( 'input, textarea, select', fields ).find( isShown );
 
+	// Asked again with what was already written in it (`written`), none of
+	// it is new and all of it would be lost.
 	const typed = () =>
 		controls().some(
 			( control ) =>
 				'' !== ( control.value || '' ).trim() &&
-				control.value !== control.getAttribute( 'data-initial' )
+				( true === form.written ||
+					control.value !== control.getAttribute( 'data-initial' ) )
 		);
 
 	// Every listener this dialog put outside itself, to take away with it.

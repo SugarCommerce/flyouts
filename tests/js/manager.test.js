@@ -967,6 +967,47 @@ describe( 'actions', () => {
 		expect( reload ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	test( 'an answer to a form with a form of its own says what it did and opens that one', async () => {
+		const asks = ( value, written ) => ( {
+			title: 'Email',
+			written,
+			fields: [ { name: 'subject', type: 'text', value } ],
+		} );
+
+		routes.answer( '/action', ( body ) =>
+			body.fields
+				? {
+						success: true,
+						message: 'Test sent.',
+						form: asks( body.fields.subject, true ),
+					}
+				: { success: true, form: asks( '', false ) }
+		);
+		routes.answer( '/load', {
+			success: true,
+			html: drawn( {
+				menu: '<button type="button" class="wp-flyout-menu-item" role="menuitem" data-action="email">Email</button>',
+			} ),
+		} );
+		const flyout = await open();
+
+		flyout.querySelector( '.wp-flyout-menu-item' ).click();
+		await flush( vi );
+		type( flyout.querySelector( '[name="subject"]' ), 'Hello' );
+		flyout
+			.querySelector( '.wp-flyout-prompt form' )
+			.dispatchEvent( new Event( 'submit', { cancelable: true } ) );
+		await flush( vi );
+
+		expect( flyout.querySelectorAll( '.wp-flyout-prompt' ) ).toHaveLength(
+			1
+		);
+		expect( flyout.querySelector( '[name="subject"]' ).value ).toBe(
+			'Hello'
+		);
+		expect( document.body.textContent ).toContain( 'Test sent.' );
+	} );
+
 	test( 'a trigger that names a menu item presses it once the record is in, and only then', async () => {
 		routes.answer( '/action', ( body ) =>
 			body.fields

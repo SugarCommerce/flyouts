@@ -339,6 +339,11 @@
     margin-bottom: 20px;
 }
 
+/* One with nothing to see takes no room either. */
+.wp-flyout-field.field-type-hidden {
+    display: none;
+}
+
 /* A field's own label -- not the <label> core's colour picker wraps its hex
    box and Clear in, which is an inline row of its own. */
 .wp-flyout-field label:not(:where(.wp-picker-input-wrap)) {

@@ -184,6 +184,33 @@ describe( 'the form', () => {
 		expect( select.value ).toBe( 'b' );
 	} );
 
+	test( 'a number and what it is counted in are one box, sent as two', () => {
+		const wrap = field(
+			{
+				name: 'lasts',
+				type: 'number',
+				label: 'Run out after',
+				joined: {
+					name: 'unit',
+					label: 'Counted in',
+					options: { day: 'Days', month: 'Months' },
+					value: 'month',
+				},
+			},
+			'f'
+		);
+		const [ number, unit ] = wrap.querySelector(
+			'.wp-flyout-prompt-joined'
+		).children;
+
+		expect( wrap.querySelector( 'label' ).htmlFor ).toBe( number.id );
+		expect( number.name ).toBe( 'lasts' );
+		expect( unit.name ).toBe( 'unit' );
+		expect( unit.value ).toBe( 'month' );
+		expect( unit.getAttribute( 'data-initial' ) ).toBe( 'month' );
+		expect( unit.getAttribute( 'aria-label' ) ).toBe( 'Counted in' );
+	} );
+
 	test( 'a type it does not know is a line of text; a label is text, not markup', () => {
 		const wrap = field(
 			{ name: 'x', type: 'colour', label: '<b>X</b>' },

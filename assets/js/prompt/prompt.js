@@ -154,6 +154,48 @@ function copyBox( wrap, value, id, strings ) {
 }
 
 /**
+ * A drop-down.
+ *
+ * @param {Object} [options] Value to label, in the order to offer them.
+ * @return {Element} The select.
+ */
+function dropDown( options = {} ) {
+	const select = make( 'select' );
+
+	Object.keys( options || {} ).forEach( ( key ) =>
+		select.append( make( 'option', { value: key }, options[ key ] ) )
+	);
+
+	return select;
+}
+
+/**
+ * A control with a drop-down at its end, drawn as one box: a number and
+ * what it is counted in. Each is sent under its own name.
+ *
+ * @param {Element} control The control.
+ * @param {Object}  spec    The drop-down: `name`, `label`, `options` and `value`.
+ * @return {Element} The two.
+ */
+function join( control, spec ) {
+	const line = make( 'div', { class: 'wp-flyout-prompt-joined' } );
+	const select = dropDown( spec.options );
+
+	select.setAttribute( 'name', spec.name || '' );
+	select.setAttribute( 'aria-label', spec.label || '' );
+	select.classList.add( 'wp-flyout-prompt-control' );
+
+	if ( null !== spec.value && undefined !== spec.value ) {
+		select.value = String( spec.value );
+	}
+
+	select.setAttribute( 'data-initial', select.value );
+	line.append( control, select );
+
+	return line;
+}
+
+/**
  * One field of the form.
  *
  * @param {Object} spec      `name`, `label`, `type`, and what its type takes.
@@ -220,14 +262,7 @@ export function field( spec, id, strings = {} ) {
 	if ( 'textarea' === spec.type ) {
 		control = make( 'textarea', { rows: spec.rows || 6 } );
 	} else if ( 'select' === spec.type ) {
-		// `options` is value to label, in the order to offer them.
-		control = make( 'select' );
-
-		Object.keys( spec.options || {} ).forEach( ( key ) =>
-			control.append(
-				make( 'option', { value: key }, spec.options[ key ] )
-			)
-		);
+		control = dropDown( spec.options );
 	} else {
 		control = make( 'input', { type: INPUTS[ spec.type ] || 'text' } );
 
@@ -261,7 +296,7 @@ export function field( spec, id, strings = {} ) {
 		control.setAttribute( 'placeholder', spec.placeholder );
 	}
 
-	wrap.append( control );
+	wrap.append( spec.joined ? join( control, spec.joined ) : control );
 	explain( wrap, control, spec.description, id );
 
 	return wrap;

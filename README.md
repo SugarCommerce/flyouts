@@ -305,6 +305,9 @@ and `step`), `select` (with `options`, value to label), `textarea`, `html` or
 `static`. `html` is a control drawn by the server, as its `html` -- one of the
 fields package's, such as a `file_url` to choose -- and is started as a
 panel's fields are; whatever is named in it is sent.
+`joined` on a field puts a drop-down at its end, drawn as one box and sent
+under its own name: `'joined' => [ 'name' => 'unit', 'label' => __( 'Counted
+in', 'my-plugin' ), 'options' => $units, 'value' => 'month' ]`.
 A `static` field is
 shown and never sent, for what the server already knows — it should not
 trust a recipient that came back from the browser. A `WP_Error` whose data

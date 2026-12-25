@@ -4167,6 +4167,34 @@ a.wp-flyout-stack-title:where(:hover),
     outline: 0;
 }
 
+/* A number and what it is counted in: one box with a line in it. */
+.wp-flyout-prompt-joined {
+    display: flex;
+}
+
+.wp-flyout-prompt .wp-flyout-prompt-joined .wp-flyout-prompt-control {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.wp-flyout-prompt .wp-flyout-prompt-joined .wp-flyout-prompt-control:first-child {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+
+.wp-flyout-prompt .wp-flyout-prompt-joined .wp-flyout-prompt-control + .wp-flyout-prompt-control {
+    flex: 0 1 auto;
+    width: auto;
+    margin-inline-start: -1px;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+
+.wp-flyout-prompt-joined .wp-flyout-prompt-control:focus {
+    position: relative;
+    z-index: 1;
+}
+
 /* Something to copy: the box and its button on one line, the text in a
    typewriter face so a link or a key reads character by character. */
 .wp-flyout-prompt-copy {
